@@ -1,0 +1,21 @@
+# The workspace a Watchfire release is built in: Watchfire and
+# the three crates it shares with Certigniter, and nothing of Certigniter's
+# own. The Docker image and the release workflow put it in place of the
+# repository's Cargo.toml. Keep [workspace.package] and the lints in step
+# with that one.
+
+[workspace]
+members = ["watchfire", "crates/ledger", "crates/trust", "crates/verification-export"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+publish = false
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"

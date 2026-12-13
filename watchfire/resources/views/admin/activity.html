@@ -1,0 +1,75 @@
+{% extends "admin.layout" %}
+{% import "admin.partials.ui" as ui %}
+{% block title %}Activity{% endblock %}
+{% block content %}
+<div class="max-w-3xl">
+    <h1 class="text-xl font-semibold tracking-tight">Activity</h1>
+    <p class="mt-1 text-sm text-muted">Every sign-in, failed sign-in and change made in this panel or with a command, newest first. Events are only ever added, and each carries the hash of the one before it, so an event changed or taken out shows here.</p>
+</div>
+
+{% if standing.broken %}
+<div role="alert" class="notice notice-error mt-5">
+    {{ ui.icon("error", "size-5 shrink-0") }}
+    <div class="min-w-0 flex-1">
+        <p class="font-semibold">The log breaks at event {{ standing.broken.event }}</p>
+        <p class="mt-0.5">{{ standing.broken.reason }} The {{ standing.events }} event{{ "s" if standing.events != 1 }} before it hold together. Someone with access to this server's database changed it: find out who before you trust what follows.</p>
+    </div>
+</div>
+{% else %}
+<div role="status" class="notice notice-success mt-5">
+    {{ ui.icon("shield", "size-5 shrink-0") }}
+    <div class="min-w-0 flex-1">
+        <p>The log holds together: {{ standing.events }} event{{ "s" if standing.events != 1 }}, none changed or taken out.</p>
+        <p class="mt-0.5 text-xs text-muted">The last hash is <code class="break-all">{{ standing.last_hash }}</code>. Kept somewhere else, it also shows if the newest events are ever taken away.</p>
+    </div>
+</div>
+{% endif %}
+
+<div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+    {{ ui.tabs(tabs, "Filter by kind") }}
+    <form method="get" action="/admin/activity" class="flex flex-wrap items-center gap-2">
+        {% if kind %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}
+        <label for="admin" class="text-sm text-ink-2">Admin</label>
+        <span class="select"><select id="admin" name="admin" class="input" data-autosubmit>
+            <option value="">Anyone</option>
+            {% for option in admins %}<option value="{{ option.value }}" {% if admin == option.value %}selected{% endif %}>{{ option.label }}</option>{% endfor %}
+        </select></span>
+        <button type="submit" class="btn btn-sm" data-autosubmit-fallback>Show</button>
+        {% if admin or kind %}<a href="{{ clear }}" class="btn btn-ghost btn-sm">Clear</a>{% endif %}
+    </form>
+</div>
+
+<section aria-labelledby="events" class="card mt-4 overflow-hidden">
+    <h2 id="events" class="sr-only">Events</h2>
+    {% if events %}
+    <div class="overflow-x-auto">
+        <table class="tbl">
+            <caption class="sr-only">Events, newest first</caption>
+            <thead>
+                <tr>
+                    <th scope="col">When</th>
+                    <th scope="col">Who</th>
+                    <th scope="col">What</th>
+                    <th scope="col">From</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in events %}
+                <tr {% if standing.broken and event.id >= standing.broken.event %}class="bg-danger-50"{% endif %}>
+                    <td class="whitespace-nowrap text-ink-2">{{ ui.when(event.occurred_at) }}</td>
+                    <td class="max-w-56 break-words">{% if event.console %}{{ ui.chip("plain", "wrench", event.actor) }}{% else %}{{ event.actor }}{% endif %}</td>
+                    <td>{% if event.failed %}{{ ui.chip("bad", "error", "Refused") }} {% endif %}{{ event.said }}</td>
+                    <td class="whitespace-nowrap text-ink-2"{% if event.user_agent %} title="{{ event.user_agent }}"{% endif %}>{{ event.ip or "—" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {{ ui.pager(paging) }}
+    {% elif admin or kind %}
+    {{ ui.empty("search", "Nothing matches", "No event fits that filter.") }}
+    {% else %}
+    {{ ui.empty("sync", "Nothing has been done yet", "Sign-ins and changes show here as they happen.") }}
+    {% endif %}
+</section>
+{% endblock %}

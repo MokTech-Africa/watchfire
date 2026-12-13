@@ -1,0 +1,61 @@
+{% extends "admin.layout" %}
+{% import "admin.partials.ui" as ui %}
+{% block title %}Sync history{% endblock %}
+{% block content %}
+<div class="max-w-3xl">
+    <h1 class="text-xl font-semibold tracking-tight">Sync history</h1>
+    <p class="mt-1 text-sm text-muted">Every sync this server has run, newest first: what it applied, what it removed and what it held back.</p>
+</div>
+
+<div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+    {{ ui.tabs(tabs, "Filter by outcome") }}
+    <form method="get" action="/admin/syncs" class="flex flex-wrap items-center gap-2">
+        {% if outcome %}<input type="hidden" name="outcome" value="{{ outcome }}">{% endif %}
+        <label for="mode" class="text-sm text-ink-2">Kind</label>
+        <span class="select"><select id="mode" name="mode" class="input" data-autosubmit>
+            <option value="">Any kind</option>
+            {% for option in modes %}<option value="{{ option.value }}" {% if mode == option.value %}selected{% endif %}>{{ option.label }}</option>{% endfor %}
+        </select></span>
+        <button type="submit" class="btn btn-sm" data-autosubmit-fallback>Show</button>
+        {% if mode or outcome %}<a href="{{ clear }}" class="btn btn-ghost btn-sm">Clear</a>{% endif %}
+    </form>
+</div>
+
+<section aria-labelledby="history" class="card mt-4 overflow-hidden">
+    <h2 id="history" class="sr-only">Syncs</h2>
+    {% if syncs %}
+    <div class="overflow-x-auto">
+        <table class="tbl">
+            <caption class="sr-only">Syncs, newest first</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Started</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">Outcome</th>
+                    <th scope="col" class="r">Changes</th>
+                    <th scope="col" class="r">Removed</th>
+                    <th scope="col" class="r">Held back</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sync in syncs %}
+                <tr>
+                    <td class="whitespace-nowrap text-ink-2">{{ ui.when(sync.started_at) }}</td>
+                    <td>{{ sync.mode }}</td>
+                    <td>{{ ui.outcome(sync.outcome) }}{% if sync.error %}<p class="mt-1 max-w-lg break-words text-xs text-danger">{{ sync.error }}</p>{% endif %}</td>
+                    <td class="text-right tabular-nums">{{ sync.entries }}</td>
+                    <td class="text-right tabular-nums">{{ sync.removed }}</td>
+                    <td class="text-right tabular-nums">{{ sync.held }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {{ ui.pager(paging) }}
+    {% elif mode or outcome %}
+    {{ ui.empty("search", "Nothing matches", "No sync fits that filter.") }}
+    {% else %}
+    {{ ui.empty("sync", "No sync has run yet", "The first sync takes a full copy from Certigniter. Start one from the overview, or wait for the schedule.") }}
+    {% endif %}
+</section>
+{% endblock %}

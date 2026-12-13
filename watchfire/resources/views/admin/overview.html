@@ -1,0 +1,128 @@
+{% extends "admin.layout" %}
+{% import "admin.partials.ui" as ui %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+        <h1 class="text-xl font-semibold tracking-tight">Overview</h1>
+        <p class="mt-1 text-sm text-muted">
+            {% if state and state.synced_at %}Last synced {{ ui.when(state.synced_at) }}.{% else %}Not synced yet.{% endif %}
+            The schedule syncs every minute.
+        </p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+        <form method="post" action="/admin/verifications" data-confirm="Verify every record?" data-confirm-body="Checks every record's signature and every file's proof, and counts the copy again. It may take a while on a large copy." data-confirm-action="Verify">
+            {{ csrf_field() }}
+            <button type="submit" class="btn" data-busy-label="Verifying…">{{ ui.icon("shield", "size-4") }}Verify records</button>
+        </form>
+        <form method="post" action="/admin/syncs" data-confirm="Repair the copy?" data-confirm-body="Takes a new full export from Certigniter and reconciles: newer records replace older ones, and what the export lacks moves to the archive, under the removal guard. Use it when verify finds a problem or a sync reports drift." data-confirm-action="Repair">
+            {{ csrf_field() }}
+            <input type="hidden" name="repair" value="1">
+            <button type="submit" class="btn" data-busy-label="Repairing…">{{ ui.icon("wrench", "size-4") }}Repair</button>
+        </form>
+        <form method="post" action="/admin/syncs">
+            {{ csrf_field() }}
+            <button type="submit" class="btn btn-primary" data-busy-label="Syncing…">{{ ui.icon("sync", "size-4") }}Sync now</button>
+        </form>
+    </div>
+</div>
+
+{# How the copy stands: in step, or what needs attention, worst first. #}
+<section aria-labelledby="standing" class="card mt-5 overflow-hidden">
+    <h2 id="standing" class="sr-only">How the copy stands</h2>
+    {% if health %}
+    <ul class="divide-y divide-line-soft">
+        {% for item in health %}
+        <li role="{{ "alert" if item.tone == "error" else "status" }}" class="flex flex-wrap items-start gap-x-3.5 gap-y-3 px-4.5 py-4">
+            <span class="mt-px {{ "text-danger" if item.tone == "error" else "text-warn" }}">{{ ui.icon(item.tone, "size-5") }}</span>
+            <div class="min-w-0 flex-1 basis-64 text-sm">
+                <p class="font-semibold">{{ item.title }}</p>
+                <p class="mt-0.5 break-words text-ink-2">{{ item.detail }}</p>
+                <p class="mt-1 text-muted">{{ item.advice }}</p>
+            </div>
+            {% if item.action %}
+            <a href="{{ item.action.href }}" class="btn btn-sm self-center">{{ item.action.label }}{{ ui.icon("chevron-right", "size-4") }}</a>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <div role="status" class="flex items-start gap-3.5 px-4.5 py-4">
+        <span class="mt-px text-success">{{ ui.icon("success", "size-5") }}</span>
+        <div class="text-sm">
+            <p class="font-semibold">In step with Certigniter</p>
+            <p class="mt-0.5 text-muted">Nothing needs attention.</p>
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+{% if verification %}
+<section aria-labelledby="verification" class="card mt-5 flex items-start gap-3.5 px-4.5 py-4">
+    <span class="mt-px {{ "text-success" if verification.ok else "text-danger" }}">{{ ui.icon("shield" if verification.ok else "error", "size-5") }}</span>
+    <div class="min-w-0 flex-1 text-sm">
+        <h2 id="verification" class="font-semibold">{{ "Every record checks out" if verification.ok else "Verification found problems" }}</h2>
+        {% if verification.ok %}
+        <p class="mt-0.5 text-muted">All {{ verification.checked }} records: every signature, every proof, and the count and digest.</p>
+        {% else %}
+        <p class="mt-0.5 text-ink-2">{{ verification.problems | length }} problem{{ "s" if verification.problems | length != 1 }} in {{ verification.checked }} records. A repair takes a new export and fixes what it can.</p>
+        <ul class="mt-3 max-h-64 list-disc space-y-1 overflow-y-auto pl-5 font-mono text-xs text-ink-2">
+            {% for problem in verification.problems %}<li>{{ problem }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+<section aria-labelledby="figures" class="mt-5">
+    <h2 id="figures" class="sr-only">The copy in figures</h2>
+    <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {% for figure in [
+            ["Certificates served", figures.served, "Issued and revoked, as Certigniter serves them.", "certificate", "/admin/certificates"],
+            ["Held removals", figures.held, ("Waiting for your decision" ~ (" · " ~ figures.rejected ~ " rejected" if figures.rejected else "") ~ ".") if figures.held else ((figures.rejected ~ " rejected, still served.") if figures.rejected else "None waiting."), "held", "/admin/held-removals"],
+            ["In the archive", figures.archived, (figures.erased_waiting ~ " erased at a recipient's request.") if figures.erased_waiting else "Erased, deleted or replaced records.", "archive", "/admin/archive"],
+            ["Position in the log", state.cursor if state else "—", "The last change applied.", "log", "/admin/syncs"],
+        ] %}
+        <div class="card relative px-4.5 py-4 transition-[border-color,box-shadow] hover:border-control-hover hover:shadow-1 motion-reduce:transition-none">
+            <dt class="flex items-center justify-between gap-3 text-[0.8125rem] text-muted">
+                <a href="{{ figure[4] }}" class="text-inherit after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-primary">{{ figure[0] }}</a>
+                {{ ui.icon(figure[3], "size-4 text-faint") }}
+            </dt>
+            <dd class="mt-1.5 text-2xl font-semibold tabular-nums tracking-tight">{{ figure[1] }}</dd>
+            <dd class="mt-1 text-xs text-muted">{{ figure[2] }}</dd>
+        </div>
+        {% endfor %}
+    </dl>
+</section>
+
+<section aria-labelledby="recent" class="card mt-5 overflow-hidden">
+    <div class="card-h">
+        <h2 id="recent" class="text-[0.9375rem] font-semibold">Recent syncs</h2>
+        <a href="/admin/syncs" class="link text-[0.8125rem]">Full history</a>
+    </div>
+    {% if recent %}
+    <div class="overflow-x-auto">
+        <table class="tbl">
+            <caption class="sr-only">The latest syncs, newest first</caption>
+            <thead>
+                <tr><th scope="col">Started</th><th scope="col">Kind</th><th scope="col">Outcome</th><th scope="col" class="r">Changes</th><th scope="col" class="r">Removed</th><th scope="col" class="r">Held back</th></tr>
+            </thead>
+            <tbody>
+                {% for sync in recent %}
+                <tr>
+                    <td class="whitespace-nowrap text-ink-2">{{ ui.when(sync.started_at) }}</td>
+                    <td>{{ sync.mode }}</td>
+                    <td>{{ ui.outcome(sync.outcome) }}{% if sync.error %}<p class="mt-1 max-w-lg break-words text-xs text-danger">{{ sync.error }}</p>{% endif %}</td>
+                    <td class="r tabular-nums">{{ sync.entries }}</td>
+                    <td class="r tabular-nums">{{ sync.removed }}</td>
+                    <td class="r tabular-nums">{{ sync.held }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    {{ ui.empty("sync", "No sync has run yet", "The first sync takes a full copy from Certigniter. Press Sync now, or wait for the schedule.") }}
+    {% endif %}
+</section>
+{% endblock %}

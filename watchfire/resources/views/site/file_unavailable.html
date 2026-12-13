@@ -1,0 +1,11 @@
+{% extends "site.layout" %}
+{% import "admin.partials.ui" as ui %}
+{% block title %}The PDF is not available{% endblock %}
+{% block content %}
+<div class="card px-5 py-10 text-center sm:px-8">
+    {{ ui.illustration("certificate") }}
+    <h1 class="mt-5 text-xl font-semibold tracking-tight">The PDF returns with Certigniter</h1>
+    <p class="mx-auto mt-2 max-w-md text-sm text-ink-2">This server keeps the records that prove a certificate, not its file. If you hold a copy of the PDF of <a href="/verified-certificates/{{ id | urlencode }}" class="link">this certificate</a>, check it here: it is genuine if it is the file that was issued.</p>
+    <p class="mt-5"><a href="/verification" class="btn btn-primary">{{ ui.icon("upload", "size-4") }}Check a copy of the PDF</a></p>
+</div>
+{% endblock %}

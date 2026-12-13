@@ -1,0 +1,111 @@
+{% extends "admin.layout" %}
+{% import "admin.partials.ui" as ui %}
+{% block title %}Held removals{% endblock %}
+{% block content %}
+{% set rejected = status == "rejected" %}
+<div class="max-w-3xl">
+    <h1 class="text-xl font-semibold tracking-tight">Held removals</h1>
+    <p class="mt-1 text-sm text-muted">Certigniter erased or deleted these certificates, and this server held the removals back because one sync should not remove so many. Each certificate is still served here until you decide. <strong class="font-semibold text-ink-2">Accept</strong> the ones that were meant: they move to the archive. <strong class="font-semibold text-ink-2">Reject</strong> the ones that were not: they stay served.</p>
+</div>
+
+<div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+    {{ ui.tabs(tabs, "Filter by decision") }}
+    <form method="get" action="/admin/held-removals" role="search" class="flex flex-wrap items-center gap-2">
+        {% if rejected %}<input type="hidden" name="status" value="rejected">{% endif %}
+        <label for="cause" class="sr-only">Why it was removed</label>
+        <span class="select"><select id="cause" name="cause" class="input" data-autosubmit>
+            <option value="">Any reason</option>
+            {% for option in causes %}<option value="{{ option.value }}" {% if cause == option.value %}selected{% endif %}>{{ option.label }}</option>{% endfor %}
+        </select></span>
+        {{ ui.search(q, "Certificate ID", "Find a certificate by its ID") }}
+        <button type="submit" class="btn btn-sm">Search</button>
+        {% if q or cause %}<a href="{{ clear }}" class="btn btn-ghost btn-sm">Clear</a>{% endif %}
+    </form>
+</div>
+
+<section aria-labelledby="removals" class="card mt-4 overflow-hidden" data-selection data-selection-noun="removal" data-selection-total="{{ paging.total }}">
+    <h2 id="removals" class="sr-only">{{ "Rejected removals" if rejected else "Removals waiting for a decision" }}</h2>
+    {% if removals %}
+    {# One form for every decision: the ticked rows, or one row's own button
+       (it sends `only`). Each button says where it posts with formaction. #}
+    <form id="decide" method="post" action="/admin/removal-acceptances">
+        {{ csrf_field() }}
+        {% if rejected %}<input type="hidden" name="status" value="rejected">{% endif %}
+        {% if cause %}<input type="hidden" name="cause" value="{{ cause }}">{% endif %}
+        {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+        <input type="hidden" name="everything" value="1" disabled data-select-everything-input>
+    </form>
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft px-4.5 py-2.5">
+        <p class="text-sm text-ink-2" aria-live="polite"><span data-selection-count>Tick the removals to decide on</span></p>
+        <div class="flex flex-wrap gap-2">
+            {% if not rejected %}
+            <button type="submit" form="decide" formaction="/admin/removal-rejections" class="btn btn-sm" data-selection-needed data-busy-label="Rejecting…"
+                    data-confirm="Reject {chosen}?" data-confirm-body="The certificates stay served here, although Certigniter no longer serves them. Afterwards, under Rejected, you can ask Certigniter to restore them so the two agree again." data-confirm-action="Reject">{{ ui.icon("x", "size-4") }}Reject chosen</button>
+            {% endif %}
+            <button type="submit" form="decide" formaction="/admin/removal-acceptances" class="btn btn-primary btn-sm" data-selection-needed data-busy-label="Accepting…"
+                    data-confirm="Accept {chosen}?" data-confirm-body="The certificates stop being served here and move to the archive, where they can still be restored. Do this only if Certigniter meant to erase or delete them." data-confirm-action="Accept" data-confirm-tone="danger">{{ ui.icon("check", "size-4") }}Accept chosen</button>
+        </div>
+    </div>
+    {% if paging.pages > 1 %}
+    <p class="border-b border-line-soft bg-selected px-4.5 py-2 text-[0.8125rem] text-ink" hidden data-select-everything>
+        <span data-select-everything-text>Every removal on this page is chosen.</span>
+        <button type="button" class="link ml-1" data-select-everything-toggle data-on="Choose all {{ paging.total }} that match" data-off="Choose only this page">Choose all {{ paging.total }} that match</button>
+    </p>
+    {% endif %}
+    <div class="overflow-x-auto">
+        <table class="tbl">
+            <caption class="sr-only">{{ "Rejected removals" if rejected else "Removals waiting for a decision" }}, oldest first</caption>
+            <thead>
+                <tr>
+                    <th scope="col" class="w-10"><input type="checkbox" class="checkbox" data-select-all aria-label="Choose every removal on this page"></th>
+                    <th scope="col">Certificate</th>
+                    <th scope="col">Why</th>
+                    <th scope="col">By</th>
+                    <th scope="col">{{ "Rejected" if rejected else "Held since" }}</th>
+                    <th scope="col"><span class="sr-only">Decide</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for removal in removals %}
+                <tr>
+                    <td><input type="checkbox" class="checkbox" form="decide" name="subjects[]" value="{{ removal.subject }}" data-select-item aria-label="Choose {{ removal.subject }}"></td>
+                    <td>
+                        <p class="font-medium text-ink">{{ removal.name | default(removal.subject, true) }}</p>
+                        <p class="mt-0.5 text-xs text-muted">
+                            <a href="/verified-certificates/{{ removal.subject | urlencode }}" target="_blank" rel="noopener" class="font-mono underline decoration-control underline-offset-2 hover:text-ink hover:decoration-control-hover">{{ removal.subject }}<span class="sr-only"> (its public page, in a new tab)</span></a>{% if removal.program %} · {{ removal.program }}{% endif %}
+                        </p>
+                    </td>
+                    <td>{{ ui.cause(removal.cause, removal.cause_label) }}</td>
+                    <td class="text-ink-2">{{ removal.actor | default("—", true) | capitalize }}</td>
+                    <td class="whitespace-nowrap text-ink-2">
+                        {{ ui.when(removal.rejected_at if rejected and removal.rejected_at else removal.held_at) }}
+                        {% if removal.restoration_requested_at %}<p class="mt-0.5 text-xs text-muted">Certigniter asked {{ ui.when(removal.restoration_requested_at) }}</p>{% endif %}
+                    </td>
+                    <td>
+                        <div class="flex justify-end gap-1.5">
+                            {% if rejected %}
+                            <button type="submit" form="decide" formaction="/admin/held-removals/{{ removal.subject | urlencode }}/restoration" class="btn btn-sm" data-busy-label="Asking…"
+                                    data-confirm="Ask Certigniter to restore {{ removal.subject }}?" data-confirm-body="An Owner confirms it at Certigniter. Once they do, the next sync shows the two agree and this removal leaves the list." data-confirm-action="Ask for it back">{{ ui.icon("restore", "size-4") }}{{ "Ask again" if removal.restoration_requested_at else "Ask to restore" }}</button>
+                            {% else %}
+                            <button type="submit" form="decide" formaction="/admin/removal-rejections" name="only" value="{{ removal.subject }}" class="btn btn-sm" data-busy-label="Rejecting…"
+                                    data-confirm="Reject the removal of {{ removal.subject }}?" data-confirm-body="It stays served here, although Certigniter no longer serves it. Afterwards, under Rejected, you can ask Certigniter to restore it." data-confirm-action="Reject">Reject</button>
+                            {% endif %}
+                            <button type="submit" form="decide" formaction="/admin/removal-acceptances" name="only" value="{{ removal.subject }}" class="btn btn-sm" data-busy-label="Accepting…"
+                                    data-confirm="Accept the removal of {{ removal.subject }}?" data-confirm-body="It stops being served here and moves to the archive, where it can still be restored." data-confirm-action="Accept" data-confirm-tone="danger">Accept</button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {{ ui.pager(paging) }}
+    {% elif q or cause %}
+    {{ ui.empty("search", "Nothing matches", "No held removal fits that search. Try another ID or reason.") }}
+    {% elif rejected %}
+    {{ ui.empty("clear", "No rejected removals", "A removal you reject is listed here, still served, until Certigniter restores the certificate or you accept the removal after all.") }}
+    {% else %}
+    {{ ui.empty("clear", "Nothing is held back", "When Certigniter removes more certificates than one sync should, the removals wait here for your decision.") }}
+    {% endif %}
+</section>
+{% endblock %}

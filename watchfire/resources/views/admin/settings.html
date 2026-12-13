@@ -1,0 +1,243 @@
+{% extends "admin.layout" %}
+{% import "admin.partials.ui" as ui %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+{# A radio drawn as a box. `preview` names what admin.js shows at once. #}
+{% macro choice(name, value, label, current, preview=true) %}
+<label class="choice">
+    <input type="radio" name="{{ name }}" value="{{ value }}" {% if current == value %}checked{% endif %} {% if preview %}data-preview="{{ name }}"{% endif %}>
+    {{ caller() }}
+    <span class="flex items-center gap-2">{{ label }}<span class="tick">{{ ui.icon("success", "size-4") }}</span></span>
+</label>
+{% endmacro %}
+
+{# One setting: what it is on the left, its control on the right. #}
+{% macro setting(title, hint) %}
+<div class="grid gap-x-8 gap-y-3 px-4.5 py-5 md:grid-cols-[16rem_minmax(0,1fr)]">
+    <div>
+        <h3 class="text-sm font-semibold">{{ title }}</h3>
+        <p class="mt-1 text-[0.8125rem] text-muted">{{ hint }}</p>
+    </div>
+    <div class="min-w-0">{{ caller() }}</div>
+</div>
+{% endmacro %}
+
+<div class="max-w-3xl">
+    <h1 class="text-xl font-semibold tracking-tight">Settings</h1>
+    <p class="mt-1 text-sm text-muted">Make the panel yours: its name, logo, colours and layout. These change how the admin panel looks for everyone who signs in, never what the server serves.</p>
+</div>
+
+<form method="post" action="/admin/settings" enctype="multipart/form-data" class="card mt-5" novalidate>
+    {{ csrf_field() }}
+    <input type="hidden" name="_method" value="PUT">
+
+    <div class="card-h"><h2 class="text-[0.9375rem] font-semibold">Identity</h2></div>
+    <div class="divide-y divide-line-soft">
+        {% call setting("Panel name", "The line under the organization's name, in the navigation and on the sign-in page.") %}
+        <label for="title" class="sr-only">Panel name</label>
+        <input id="title" name="title" value="{{ old("title", panel.title) }}" maxlength="60" class="input w-full max-w-sm"
+               {% if error("title") %}aria-invalid="true" aria-describedby="title-error"{% endif %}>
+        {% if error("title") %}<p id="title-error" class="mt-1.5 text-[0.8125rem] text-danger">{{ error("title") }}</p>{% endif %}
+        {% endcall %}
+
+        {% call setting("Logo", "Your logo stands beside Certigniter's in the navigation and on the sign-in page. Upload a PNG, JPEG or WebP of up to 512 KB; a wide logo is fitted to the bar's height.") %}
+        <fieldset>
+            <legend class="sr-only">Logo</legend>
+            <div class="grid gap-2.5 sm:grid-cols-3">
+                {% call choice("logo", "mark", "Certigniter's alone", panel.logo, false) %}
+                <span class="grid h-12 place-items-center">{{ ui.certigniter("size-8") }}</span>
+                {% endcall %}
+                {% if panel.organization_logo %}
+                {% call choice("logo", "organization", "From Certigniter", panel.logo, false) %}
+                <span class="flex h-12 items-center justify-center gap-2"><img src="{{ panel.organization_logo }}" alt="" class="max-h-9 w-auto max-w-[60%] object-contain"><span class="text-faint">{{ ui.icon("plus", "size-3.5") }}</span>{{ ui.certigniter("size-6") }}</span>
+                {% endcall %}
+                {% endif %}
+                {% call choice("logo", "upload", "Your own image", panel.logo, false) %}
+                <span class="flex h-12 items-center justify-center gap-2">{% if uploaded %}<img src="/admin/logo?v={{ panel.version }}" alt="" class="max-h-9 w-auto max-w-[60%] object-contain">{% else %}<span class="text-faint">{{ ui.icon("image", "size-7") }}</span>{% endif %}<span class="text-faint">{{ ui.icon("plus", "size-3.5") }}</span>{{ ui.certigniter("size-6") }}</span>
+                {% endcall %}
+            </div>
+            <div class="mt-3">
+                <label for="logo_file" class="block text-[0.8125rem] font-medium text-ink-2">{{ "Replace your image" if uploaded else "Upload your image" }}</label>
+                <input id="logo_file" name="logo_file" type="file" accept="image/png,image/jpeg,image/webp" data-chooses="logo:upload"
+                       {% if error("logo_file") %}aria-invalid="true" aria-describedby="logo-error"{% endif %}
+                       class="mt-1.5 block w-full max-w-sm text-[0.8125rem] text-ink-2 file:mr-3 file:h-8 file:cursor-pointer file:rounded-[7px] file:border file:border-solid file:border-control file:bg-canvas file:px-2.5 file:text-[0.8125rem] file:font-medium file:text-ink hover:file:bg-hover">
+                {% if error("logo_file") or error("logo") %}<p id="logo-error" class="mt-1.5 text-[0.8125rem] text-danger">{{ error("logo_file") or error("logo") }}</p>{% endif %}
+            </div>
+        </fieldset>
+        {% endcall %}
+    </div>
+
+    <div class="card-h border-t border-line-soft"><h2 class="text-[0.9375rem] font-semibold">Colours</h2></div>
+    <div class="divide-y divide-line-soft">
+        {% call setting("Appearance", "Light, dark, or whichever the device is set to.") %}
+        <fieldset>
+            <legend class="sr-only">Appearance</legend>
+            <div class="grid max-w-lg grid-cols-3 gap-2.5">
+                {% for option in [["light", "Light", "#ffffff", "#f2ece8", "#171615"], ["dark", "Dark", "#1a1816", "#110f0e", "#faf0eb"], ["system", "Device", "", "", ""]] %}
+                {% call choice("mode", option[0], option[1], panel.mode) %}
+                <svg viewBox="0 0 96 48" preserveAspectRatio="xMidYMid slice" class="h-12 w-full rounded-md border border-line" aria-hidden="true">
+                    {% if option[0] == "system" %}
+                    <rect width="48" height="48" fill="#f2ece8"/><rect x="48" width="48" height="48" fill="#110f0e"/>
+                    <rect x="8" y="10" width="34" height="28" rx="3" fill="#ffffff"/><rect x="54" y="10" width="34" height="28" rx="3" fill="#1a1816"/>
+                    <rect x="13" y="16" width="18" height="3" rx="1.5" fill="#171615"/><rect x="59" y="16" width="18" height="3" rx="1.5" fill="#faf0eb"/>
+                    {% else %}
+                    <rect width="96" height="48" fill="{{ option[3] }}"/>
+                    <rect x="10" y="10" width="76" height="28" rx="3" fill="{{ option[2] }}"/>
+                    <rect x="16" y="16" width="30" height="3" rx="1.5" fill="{{ option[4] }}"/>
+                    <rect x="16" y="24" width="46" height="3" rx="1.5" fill="{{ option[4] }}" opacity=".4"/>
+                    {% endif %}
+                </svg>
+                {% endcall %}
+                {% endfor %}
+            </div>
+        </fieldset>
+        {% endcall %}
+
+        {% call setting("Accent colour", "The main buttons, what is chosen, and focus rings. It comes in Certigniter's umber; pick another or set your organization's own.") %}
+        {% set presets = [["", "Umber", "#171615"], ["#c2410c", "Orange", "#c2410c"], ["#be123c", "Rose", "#be123c"], ["#7c3aed", "Violet", "#7c3aed"], ["#4f46e5", "Indigo", "#4f46e5"], ["#1a5cd7", "Blue", "#1a5cd7"], ["#0f766e", "Teal", "#0f766e"], ["#15803d", "Green", "#15803d"]] %}
+        {% set chosen = panel.accent | default("", true) %}
+        {% set known = presets | map(attribute=0) | list %}
+        <fieldset>
+            <legend class="sr-only">Accent colour</legend>
+            <div class="flex flex-wrap items-center gap-2">
+                {% for preset in presets %}
+                <label class="relative grid size-8 cursor-pointer place-items-center rounded-full ring-offset-2 ring-offset-canvas has-checked:ring-2 has-checked:ring-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-primary" style="background-color: {{ preset[2] }}" title="{{ preset[1] }}">
+                    <input type="radio" name="accent" value="{{ preset[0] }}" class="peer sr-only" data-preview="accent" data-colour="{{ preset[0] }}" {% if chosen == preset[0] %}checked{% endif %}>
+                    <span class="sr-only">{{ preset[1] }}</span>
+                    <span class="invisible text-[#fff] peer-checked:visible">{{ ui.icon("check", "size-4") }}</span>
+                </label>
+                {% endfor %}
+                <span class="mx-1 h-6 w-px bg-line" aria-hidden="true"></span>
+                <label class="flex h-8 cursor-pointer items-center gap-2 rounded-lg border border-control pr-2.5 pl-1 text-[0.8125rem] font-medium has-checked:border-primary has-checked:ring-1 has-checked:ring-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
+                    <input type="radio" name="accent" value="custom" class="sr-only" data-preview="accent" {% if chosen not in known %}checked{% endif %}>
+                    <input type="color" name="accent_custom" value="{{ chosen if chosen not in known else "#171615" }}" aria-label="Your own accent colour" data-chooses="accent:custom" data-preview="accent" class="size-6 cursor-pointer rounded border-0 bg-transparent p-0">
+                    Your own
+                </label>
+            </div>
+            {% if error("accent") or error("accent_custom") %}<p class="mt-1.5 text-[0.8125rem] text-danger">{{ error("accent") or error("accent_custom") }}</p>{% endif %}
+        </fieldset>
+        {% endcall %}
+
+        {% call setting("Greys", "The tint of the page, lines and text around the accent.") %}
+        <fieldset>
+            <legend class="sr-only">Greys</legend>
+            <div class="grid max-w-2xl grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {% for option in [["umber", "Umber", "#423f3d", "#e4dedb", "#f2ece8"], ["neutral", "Neutral", "#404040", "#dfdfdf", "#eeeeee"], ["blue", "Blue grey", "#3a4150", "#d9e0ec", "#e9eef7"], ["sage", "Sage", "#3c4439", "#dce3d8", "#ebf1e8"]] %}
+                {% call choice("tone", option[0], option[1], panel.tone) %}
+                <span class="flex h-6 overflow-hidden rounded-md border border-line" aria-hidden="true">
+                    <span class="flex-1" style="background-color: {{ option[4] }}"></span><span class="flex-1" style="background-color: {{ option[3] }}"></span><span class="flex-1" style="background-color: {{ option[2] }}"></span>
+                </span>
+                {% endcall %}
+                {% endfor %}
+            </div>
+        </fieldset>
+        {% endcall %}
+
+        {% call setting("Navigation colour", "Leave the navigation like the page, make it dark, or give it the accent colour.") %}
+        <fieldset>
+            <legend class="sr-only">Navigation colour</legend>
+            <div class="grid max-w-lg grid-cols-3 gap-2.5">
+                {% for option in [["light", "Like the page"], ["dark", "Dark"], ["accent", "Accent"]] %}
+                {% call choice("bar", option[0], option[1], panel.bar) %}
+                <svg viewBox="0 0 96 40" preserveAspectRatio="xMidYMid slice" class="h-10 w-full rounded-md border border-line" aria-hidden="true">
+                    <rect width="96" height="40" class="fill-surface"/>
+                    <rect width="96" height="12" class="{{ {"light": "fill-canvas", "dark": "fill-navy", "accent": "fill-primary"}[option[0]] }}"/>
+                    <rect x="8" y="20" width="80" height="14" rx="2" class="fill-canvas"/>
+                </svg>
+                {% endcall %}
+                {% endfor %}
+            </div>
+        </fieldset>
+        {% endcall %}
+    </div>
+
+    <div class="card-h border-t border-line-soft"><h2 class="text-[0.9375rem] font-semibold">Layout</h2></div>
+    <div class="divide-y divide-line-soft">
+        {% call setting("Navigation", "Across the top suits a small panel; down the side leaves the page its full height. It moves when you save.") %}
+        <fieldset>
+            <legend class="sr-only">Navigation</legend>
+            <div class="grid max-w-sm grid-cols-2 gap-2.5">
+                {% call choice("navigation", "top", "Across the top", panel.navigation, false) %}
+                <svg viewBox="0 0 96 48" preserveAspectRatio="xMidYMid slice" class="h-12 w-full rounded-md border border-line" aria-hidden="true">
+                    <rect width="96" height="48" class="fill-surface"/><rect width="96" height="11" class="fill-canvas"/>
+                    <rect x="6" y="4" width="10" height="3" rx="1.5" class="fill-primary"/><rect x="24" y="4" width="34" height="3" rx="1.5" class="fill-control"/>
+                    <rect x="8" y="18" width="80" height="24" rx="2" class="fill-canvas"/>
+                </svg>
+                {% endcall %}
+                {% call choice("navigation", "side", "Down the side", panel.navigation, false) %}
+                <svg viewBox="0 0 96 48" preserveAspectRatio="xMidYMid slice" class="h-12 w-full rounded-md border border-line" aria-hidden="true">
+                    <rect width="96" height="48" class="fill-surface"/><rect width="24" height="48" class="fill-canvas"/>
+                    <rect x="5" y="5" width="10" height="3" rx="1.5" class="fill-primary"/>
+                    <rect x="5" y="14" width="14" height="3" rx="1.5" class="fill-control"/><rect x="5" y="21" width="14" height="3" rx="1.5" class="fill-control"/><rect x="5" y="28" width="14" height="3" rx="1.5" class="fill-control"/>
+                    <rect x="31" y="8" width="58" height="32" rx="2" class="fill-canvas"/>
+                </svg>
+                {% endcall %}
+            </div>
+        </fieldset>
+        {% endcall %}
+
+        {% call setting("When the page scrolls", "Keep the navigation in view, or let it scroll away with the page.") %}
+        <fieldset>
+            <legend class="sr-only">When the page scrolls</legend>
+            <div class="grid max-w-sm grid-cols-2 gap-2.5">
+                {% for option in [["yes", "Stays in view", 0], ["no", "Scrolls away", -7]] %}
+                {% call choice("pinned", option[0], option[1], panel.pinned) %}
+                <svg viewBox="0 0 96 48" preserveAspectRatio="xMidYMid slice" class="h-12 w-full rounded-md border border-line" aria-hidden="true">
+                    <rect width="96" height="48" class="fill-surface"/>
+                    <rect x="8" y="{{ 18 + option[2] * 2 }}" width="80" height="12" rx="2" class="fill-canvas"/><rect x="8" y="{{ 34 + option[2] * 2 }}" width="80" height="12" rx="2" class="fill-canvas"/>
+                    <rect y="{{ option[2] }}" width="96" height="11" class="fill-canvas"/>
+                    <rect x="6" y="{{ 4 + option[2] }}" width="10" height="3" rx="1.5" class="fill-primary"/><rect x="24" y="{{ 4 + option[2] }}" width="34" height="3" rx="1.5" class="fill-control"/>
+                    <path d="M0 {{ 11 + option[2] }}h96" class="stroke-line"/>
+                </svg>
+                {% endcall %}
+                {% endfor %}
+            </div>
+        </fieldset>
+        {% endcall %}
+
+        {% call setting("Density", "How much room buttons and table rows take.") %}
+        <fieldset>
+            <legend class="sr-only">Density</legend>
+            <div class="grid max-w-sm grid-cols-2 gap-2.5">
+                {% for option in [["comfortable", "Comfortable", 6], ["compact", "Compact", 4]] %}
+                {% call choice("density", option[0], option[1], panel.density) %}
+                <span class="flex flex-col rounded-md border border-line p-2" style="gap: {{ option[2] }}px" aria-hidden="true">
+                    <span class="h-1 w-3/4 rounded-full bg-control"></span><span class="h-1 w-full rounded-full bg-chip"></span><span class="h-1 w-5/6 rounded-full bg-chip"></span>
+                </span>
+                {% endcall %}
+                {% endfor %}
+            </div>
+        </fieldset>
+        {% endcall %}
+
+        {% call setting("Rows per page", "How many certificates, removals, records or syncs a list shows at a time.") %}
+        <label for="per_page" class="sr-only">Rows per page</label>
+        <span class="select w-28"><select id="per_page" name="per_page" class="input">
+            {% for size in [25, 50, 100] %}<option value="{{ size }}" {% if panel.per_page == size %}selected{% endif %}>{{ size }}</option>{% endfor %}
+        </select></span>
+        {% endcall %}
+    </div>
+
+    <div class="flex flex-wrap items-center justify-end gap-2.5 rounded-b-xl border-t border-line-soft bg-panel px-4.5 py-3.5">
+        <a href="/admin/settings" class="btn btn-ghost">Discard changes</a>
+        <button type="submit" class="btn btn-primary" data-busy-label="Saving…">Save settings</button>
+    </div>
+</form>
+
+<section aria-labelledby="server" class="card mt-5">
+    <div class="card-h">
+        <div>
+            <h2 id="server" class="text-[0.9375rem] font-semibold">Server</h2>
+            <p class="mt-0.5 text-[0.8125rem] text-muted">Read from this server's <code>.env</code> file. Change them there and restart.</p>
+        </div>
+    </div>
+    <dl class="grid grid-cols-[minmax(9rem,max-content)_minmax(0,1fr)] gap-x-8 gap-y-3 px-4.5 py-4 text-[0.8125rem]">
+        <dt class="text-muted">Certigniter</dt><dd class="break-all">{{ server.certigniter_url }}</dd>
+        <dt class="text-muted">Backup id</dt><dd class="break-all font-mono">{{ server.backup_id | default("Not set", true) }}</dd>
+        <dt class="text-muted">API key</dt><dd>{{ ui.chip("ok", "check", "Set") if server.api_key_set else ui.chip("bad", "x", "Not set") }}</dd>
+        <dt class="text-muted">Webhooks</dt><dd>{{ ui.chip("ok", "check", "On: changes sync at once") if server.webhook_set else ui.chip("plain", "minus", "Off: the schedule syncs every minute") }}</dd>
+        <dt class="text-muted">Removal guard</dt><dd>{{ server.removal_percent }}% or {{ server.removal_limit }} per sync, whichever is fewer</dd>
+        <dt class="text-muted">Archive owners</dt><dd class="break-words">{% if server.archive_owners %}{{ server.archive_owners | join(", ") }}{% else %}<span class="text-danger">None: the archive can't be emptied</span>{% endif %}</dd>
+    </dl>
+</section>
+{% endblock %}

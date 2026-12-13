@@ -1,0 +1,80 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ci-${{ github.ref }}
+    cancel-in-progress: true
+
+env:
+    CARGO_TERM_COLOR: always
+    CARGO_INCREMENTAL: 0
+
+jobs:
+    rust:
+        name: Rust
+        runs-on: ubuntu-latest
+        services:
+            postgres:
+                image: postgres:18-alpine
+                env:
+                    POSTGRES_PASSWORD: password
+                    POSTGRES_DB: watchfire
+                ports: ['5432:5432']
+                options: >-
+                    --health-cmd "pg_isready -U postgres"
+                    --health-interval 5s --health-timeout 5s --health-retries 10
+            mysql:
+                image: mysql:8.4
+                env:
+                    MYSQL_ROOT_PASSWORD: password
+                    MYSQL_DATABASE: watchfire
+                ports: ['3306:3306']
+                options: >-
+                    --health-cmd "mysqladmin ping -h 127.0.0.1 -ppassword"
+                    --health-interval 5s --health-timeout 5s --health-retries 20
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: dtolnay/rust-toolchain@stable
+              with:
+                  components: clippy, rustfmt
+
+            - uses: Swatinem/rust-cache@v2
+
+            - name: Check formatting
+              run: cargo fmt --all --check
+
+            - name: Lint
+              run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+            - name: Test on SQLite
+              run: cargo test --workspace --locked
+
+            - name: Test on PostgreSQL
+              env:
+                  WATCHFIRE_TEST_DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/watchfire
+              run: cargo test -p certigniter-watchfire --locked
+
+            - name: Test on MySQL
+              env:
+                  WATCHFIRE_TEST_DATABASE_URL: mysql://root:password@127.0.0.1:3306/watchfire
+              run: cargo test -p certigniter-watchfire --locked
+
+    docker:
+        name: Docker image
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: docker/setup-buildx-action@v3
+            - uses: docker/build-push-action@v6
+              with:
+                  context: .
+                  file: watchfire/Dockerfile
+                  push: false

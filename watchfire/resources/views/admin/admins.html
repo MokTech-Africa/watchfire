@@ -1,0 +1,90 @@
+{% extends "admin.layout" %}
+{% import "admin.partials.ui" as ui %}
+{% block title %}Admins{% endblock %}
+{% block content %}
+{# A labelled input, with its error from the named form. #}
+{% macro field(form, name, label, type="text", autocomplete="off", value="", hint="") %}
+<div>
+    <label for="{{ form }}-{{ name }}" class="block text-[0.8125rem] font-medium text-ink-2">{{ label }}</label>
+    <input id="{{ form }}-{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value }}" autocomplete="{{ autocomplete }}" required
+           {% if error(name, form=form) %}aria-invalid="true" aria-describedby="{{ form }}-{{ name }}-error"{% elif hint %}aria-describedby="{{ form }}-{{ name }}-hint"{% endif %}
+           class="input mt-1.5 block w-full">
+    {% if error(name, form=form) %}
+    <p id="{{ form }}-{{ name }}-error" class="mt-1.5 flex items-start gap-1.5 text-[0.8125rem] text-danger">{{ ui.icon("error", "mt-px size-4") }}{{ error(name, form=form) }}</p>
+    {% elif hint %}
+    <p id="{{ form }}-{{ name }}-hint" class="mt-1.5 text-xs text-muted">{{ hint }}</p>
+    {% endif %}
+</div>
+{% endmacro %}
+
+<div class="max-w-3xl">
+    <h1 class="text-xl font-semibold tracking-tight">Admins</h1>
+    <p class="mt-1 text-sm text-muted">Everyone who may sign in to this panel, each with their own password. Every admin can do everything here, so add only people you trust with the verification service. What each one does is in the <a href="/admin/activity" class="link">activity log</a>.</p>
+</div>
+
+<section aria-labelledby="admins-heading" class="card mt-5 overflow-hidden">
+    <div class="card-h"><h2 id="admins-heading" class="text-[0.9375rem] font-semibold">{{ admins | length }} admin{{ "s" if admins | length != 1 }}</h2></div>
+    <div class="overflow-x-auto">
+        <table class="tbl">
+            <caption class="sr-only">Admins</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Email address</th>
+                    <th scope="col">Last signed in</th>
+                    <th scope="col">Added</th>
+                    <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for admin in admins %}
+                <tr>
+                    <td class="font-medium">{{ admin.name }}{% if admin.me %} <span class="text-muted font-normal">(you)</span>{% endif %}</td>
+                    <td class="text-ink-2">{{ admin.email }}</td>
+                    <td class="whitespace-nowrap text-ink-2">{% if admin.signed_in_at %}{{ ui.when(admin.signed_in_at) }}{% else %}Never{% endif %}</td>
+                    <td class="whitespace-nowrap text-ink-2">{{ ui.when(admin.added_at) }}</td>
+                    <td class="text-right">
+                        {% if not admin.me %}
+                        <form method="post" action="/admin/admins/{{ admin.id }}"
+                              data-confirm="Remove {{ admin.name }}?" data-confirm-body="{{ admin.email }} is signed out and can't sign in again. What they did stays in the activity log." data-confirm-action="Remove" data-confirm-tone="danger">
+                            {{ csrf_field() }}
+                            <input type="hidden" name="_method" value="DELETE">
+                            <button type="submit" class="btn btn-ghost btn-sm">{{ ui.icon("trash", "size-4") }}Remove</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="mt-5 grid gap-5 lg:grid-cols-2">
+    <section aria-labelledby="add-heading" class="card">
+        <div class="card-h"><h2 id="add-heading" class="text-[0.9375rem] font-semibold">Add an admin</h2></div>
+        <form method="post" action="/admin/admins" class="space-y-4 p-4.5" novalidate>
+            {{ csrf_field() }}
+            {{ field("new_admin", "name", "Name", autocomplete="off", value=old("name")) }}
+            {{ field("new_admin", "email", "Email address", type="email", autocomplete="off", value=old("email"), hint="They sign in with it.") }}
+            {{ field("new_admin", "password", "Password", type="password", autocomplete="new-password", hint="At least 12 characters. Give it to them in person or by another channel than email, and ask them to change it.") }}
+            {{ field("new_admin", "password_confirmation", "Password again", type="password", autocomplete="new-password") }}
+            <button type="submit" class="btn btn-primary" data-busy-label="Adding…">{{ ui.icon("plus", "size-4") }}Add admin</button>
+        </form>
+    </section>
+
+    <section aria-labelledby="password-heading" class="card">
+        <div class="card-h"><h2 id="password-heading" class="text-[0.9375rem] font-semibold">Your password</h2></div>
+        <form method="post" action="/admin/account/password" class="space-y-4 p-4.5" novalidate>
+            {{ csrf_field() }}
+            <input type="hidden" name="_method" value="PUT">
+            <p class="text-sm text-muted">You are signed in as {{ me.name }}, {{ me.email }}. Changing your password signs you out everywhere else.</p>
+            <input type="email" name="email" value="{{ me.email }}" autocomplete="username" hidden>
+            {{ field("password", "current_password", "Current password", type="password", autocomplete="current-password") }}
+            {{ field("password", "password", "New password", type="password", autocomplete="new-password", hint="At least 12 characters.") }}
+            {{ field("password", "password_confirmation", "New password again", type="password", autocomplete="new-password") }}
+            <button type="submit" class="btn" data-busy-label="Saving…">{{ ui.icon("lock", "size-4") }}Change password</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

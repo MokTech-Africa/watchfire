@@ -1,0 +1,390 @@
+/* The admin panel's styles: Tailwind, scanning the templates and the script
+   for the classes they use, the colours below, and the few components every
+   page shares. Built into public/admin/admin.css (see README.md).
+
+   Colours are named for what they do (text-ink, bg-canvas, border-line,
+   bg-primary), never for a hue, and each is light-dark(<light>, <dark>): the
+   scheme comes from data-mode on <html>, so a template never needs a `dark:`
+   class. The settings page sets data-mode, data-tone, data-bar and
+   data-density, and --accent for the organization's own colour. Change a
+   value here and every page follows. */
+@import "tailwindcss";
+@source "../views";
+@source "../../public/admin/admin.js";
+
+@theme {
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+
+    /* The greys: Certigniter's warm umber, written as oklch(lightness chroma
+       hue) so that a tone can turn their hue and change their strength
+       without changing how light each one is (see --tone-strength and
+       --tone-turn below). Each line is light-dark(<light>, <dark>). */
+    /* Text, headings. */
+    --color-ink: light-dark(oklch(0.2009 calc(0.0025 * var(--tone-strength)) calc(67.7 + var(--tone-turn))), oklch(0.9616 calc(0.0127 * var(--tone-strength)) calc(48.6 + var(--tone-turn))));
+    /* Labels, secondary text. */
+    --color-ink-2: light-dark(oklch(0.37 calc(0.0053 * var(--tone-strength)) calc(56.2 + var(--tone-turn))), oklch(0.8399 calc(0.0079 * var(--tone-strength)) calc(48.6 + var(--tone-turn))));
+    /* Hints, captions, table headings. */
+    --color-muted: light-dark(oklch(0.5209 calc(0.0079 * var(--tone-strength)) calc(53.3 + var(--tone-turn))), oklch(0.6895 calc(0.0073 * var(--tone-strength)) calc(53.4 + var(--tone-turn))));
+    /* Placeholders, quiet icons. */
+    --color-faint: light-dark(oklch(0.6307 calc(0.0094 * var(--tone-strength)) calc(56.2 + var(--tone-turn))), oklch(0.579 calc(0.0058 * var(--tone-strength)) calc(48.6 + var(--tone-turn))));
+    /* Cards, inputs, the navigation. */
+    --color-canvas: light-dark(oklch(1.0 calc(0.0 * var(--tone-strength)) calc(50 + var(--tone-turn))), oklch(0.2106 calc(0.005 * var(--tone-strength)) calc(67.6 + var(--tone-turn))));
+    /* The page behind the cards. */
+    --color-surface: light-dark(oklch(0.9466 calc(0.0084 * var(--tone-strength)) calc(56.3 + var(--tone-turn))), oklch(0.1704 calc(0.0039 * var(--tone-strength)) calc(48.5 + var(--tone-turn))));
+    /* Table headings, bars inside a card. */
+    --color-panel: light-dark(oklch(0.9868 calc(0.0042 * var(--tone-strength)) calc(56.4 + var(--tone-turn))), oklch(0.2365 calc(0.0049 * var(--tone-strength)) calc(67.6 + var(--tone-turn))));
+    /* A row or link under the pointer. */
+    --color-hover: light-dark(oklch(0.9664 calc(0.0059 * var(--tone-strength)) calc(59.7 + var(--tone-turn))), oklch(0.2587 calc(0.0059 * var(--tone-strength)) calc(56.1 + var(--tone-turn))));
+    /* Counts, code, a ghost button under the pointer. */
+    --color-chip: light-dark(oklch(0.9393 calc(0.0059 * var(--tone-strength)) calc(59.6 + var(--tone-turn))), oklch(0.304 calc(0.0047 * var(--tone-strength)) calc(39.4 + var(--tone-turn))));
+    /* Behind a set of tabs. */
+    --color-track: light-dark(oklch(0.9225 calc(0.0085 * var(--tone-strength)) calc(56.3 + var(--tone-turn))), oklch(0.1704 calc(0.0039 * var(--tone-strength)) calc(48.5 + var(--tone-turn))));
+    /* The edge of that track. */
+    --color-track-edge: light-dark(oklch(0.9225 calc(0.0085 * var(--tone-strength)) calc(56.3 + var(--tone-turn))), oklch(0.304 calc(0.0047 * var(--tone-strength)) calc(39.4 + var(--tone-turn))));
+    /* The chosen tab. */
+    --color-raised: light-dark(oklch(1.0 calc(0.0 * var(--tone-strength)) calc(50 + var(--tone-turn))), oklch(0.3352 calc(0.0055 * var(--tone-strength)) calc(56.2 + var(--tone-turn))));
+    /* Its edge. */
+    --color-raised-edge: light-dark(oklch(1.0 calc(0.0 * var(--tone-strength)) calc(50 + var(--tone-turn))), oklch(0.3971 calc(0.0074 * var(--tone-strength)) calc(59.5 + var(--tone-turn))));
+    /* Card edges, dividers. */
+    --color-line: light-dark(oklch(0.9045 calc(0.0077 * var(--tone-strength)) calc(48.6 + var(--tone-turn))), oklch(0.3352 calc(0.0055 * var(--tone-strength)) calc(56.2 + var(--tone-turn))));
+    /* Between rows. */
+    --color-line-soft: light-dark(oklch(0.9393 calc(0.0059 * var(--tone-strength)) calc(59.6 + var(--tone-turn))), oklch(0.304 calc(0.0047 * var(--tone-strength)) calc(39.4 + var(--tone-turn))));
+    /* Input and button edges. */
+    --color-control: light-dark(oklch(0.8466 calc(0.0096 * var(--tone-strength)) calc(52.1 + var(--tone-turn))), oklch(0.3971 calc(0.0074 * var(--tone-strength)) calc(59.5 + var(--tone-turn))));
+    /* The same under the pointer. */
+    --color-control-hover: light-dark(oklch(0.7143 calc(0.0118 * var(--tone-strength)) calc(54.4 + var(--tone-turn))), oklch(0.4959 calc(0.009 * var(--tone-strength)) calc(61.3 + var(--tone-turn))));
+    /* A button that can't be pressed. */
+    --color-disabled: light-dark(oklch(0.9189 calc(0.0068 * var(--tone-strength)) calc(53.4 + var(--tone-turn))), oklch(0.2915 calc(0.0057 * var(--tone-strength)) calc(56.2 + var(--tone-turn))));
+
+    /* The action colour: the main button, what is chosen, focus rings.
+       Certigniter's umber unless --accent gives the organization's own,
+       from the settings page. */
+    --color-primary: light-dark(var(--accent, #171615), var(--accent-dark, #faf0eb));
+    --color-on-primary: light-dark(var(--on-accent, #fff9f5), var(--on-accent-dark, #171615));
+    --color-primary-hover: color-mix(in oklab, var(--color-primary) 86%, light-dark(#ffffff, #000000));
+    --color-primary-container: color-mix(in oklab, var(--color-primary) 11%, var(--color-canvas));
+    --color-on-primary-container: color-mix(in oklab, var(--color-primary) 55%, var(--color-ink));
+    --color-selected: color-mix(in oklab, var(--color-primary) 6%, var(--color-canvas));
+
+    /* Certigniter's own orange, in its mark only. */
+    --color-brand: light-dark(#ff4b18, #ff7b5a);
+    --color-brand-soft: light-dark(#fff0e8, #391e17);
+
+    /* Status. The solid colour is for an icon, text or a button; -50 is
+       its tint and -edge that tint's hairline. */
+    --color-success: light-dark(#137738, #89d298);
+    --color-success-50: light-dark(#e3f6e6, #172c1c);
+    --color-success-edge: color-mix(in srgb, var(--color-success) 18%, transparent);
+    --color-danger: light-dark(#a03f40, #fda19e);
+    --color-on-danger: light-dark(#ffffff, #381e1d);
+    --color-danger-50: light-dark(#ffebe9, #381e1d);
+    --color-danger-edge: color-mix(in srgb, var(--color-danger) 18%, transparent);
+    --color-warn: light-dark(#885703, #eab26b);
+    --color-warn-50: light-dark(#fdeddb, #33230f);
+    --color-warn-edge: color-mix(in srgb, var(--color-warn) 18%, transparent);
+
+    /* A navigation that stays dark in both schemes. */
+    --color-navy: light-dark(#171615, #2b2826);
+
+    /* Behind a dialog. */
+    --color-scrim: light-dark(rgb(23 22 21 / 0.46), rgb(0 0 0 / 0.66));
+
+    --shadow-1: 0 1px 2px light-dark(rgb(23 22 21 / 0.06), rgb(0 0 0 / 0.4)), 0 1px 3px 1px light-dark(rgb(23 22 21 / 0.04), rgb(0 0 0 / 0.25));
+    --shadow-float: 0 24px 48px -16px light-dark(rgb(23 22 21 / 0.24), rgb(0 0 0 / 0.6)), 0 8px 16px -8px light-dark(rgb(23 22 21 / 0.1), rgb(0 0 0 / 0.4));
+}
+
+@layer base {
+    :root {
+        color-scheme: light;
+        /* The greys' tone: how strong their tint is, and how far its hue
+           is turned from the umber they are written in. */
+        --tone-strength: 1;
+        --tone-turn: 0;
+        /* How tall controls stand and how much room a table row has. */
+        --ctl-h: 2.25rem;
+        --ctl-fs: 0.875rem;
+        --cell-py: 0.75rem;
+        --head-py: 0.625rem;
+    }
+    :root[data-mode="dark"] {
+        color-scheme: dark;
+    }
+    :root[data-mode="system"] {
+        color-scheme: light dark;
+    }
+    :root[data-tone="neutral"] {
+        --tone-strength: 0;
+    }
+    :root[data-tone="blue"] {
+        --tone-strength: 3;
+        --tone-turn: 205;
+    }
+    :root[data-tone="sage"] {
+        --tone-strength: 2;
+        --tone-turn: 100;
+    }
+    /* What the keyboard or a link scrolls to stops below a pinned bar. */
+    :root[data-pinned="yes"][data-navigation="top"] {
+        @apply scroll-pt-28 xl:scroll-pt-18;
+    }
+    :root[data-density="compact"] {
+        --ctl-h: 2rem;
+        --ctl-fs: 0.8125rem;
+        --cell-py: 0.5rem;
+        --head-py: 0.5rem;
+    }
+
+    body {
+        @apply bg-surface font-sans text-sm leading-normal text-ink antialiased;
+    }
+    code {
+        @apply rounded bg-chip px-1 py-px font-mono text-[0.92em];
+    }
+}
+
+@layer components {
+    /* Buttons: .btn alone is the quiet one; add -primary for the page's one
+       main action, -ghost for the least, -danger for one that removes, and
+       -stop for one that can't be taken back. */
+    .btn {
+        @apply inline-flex h-(--ctl-h) cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-control bg-canvas px-3 text-(length:--ctl-fs) font-medium whitespace-nowrap text-ink transition-colors motion-reduce:transition-none;
+        @apply hover:border-control-hover hover:bg-hover;
+        @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+        @apply disabled:cursor-not-allowed disabled:opacity-55;
+    }
+    .btn-sm {
+        @apply h-8 rounded-[7px] px-2.5 text-[0.8125rem];
+    }
+    .btn-primary {
+        @apply border-primary bg-primary text-on-primary hover:border-primary-hover hover:bg-primary-hover;
+    }
+    .btn-primary:disabled {
+        @apply border-disabled bg-disabled text-muted opacity-100;
+    }
+    .btn-ghost {
+        @apply border-transparent bg-transparent hover:border-transparent hover:bg-chip;
+    }
+    .btn-danger {
+        @apply text-danger;
+    }
+    .btn-stop {
+        @apply border-danger bg-danger text-on-danger hover:border-danger hover:bg-danger hover:opacity-90;
+    }
+
+    /* Text inputs and selects. */
+    .input {
+        @apply h-(--ctl-h) rounded-lg border border-control bg-canvas px-3 text-(length:--ctl-fs) text-ink placeholder:text-faint;
+        @apply focus:border-primary focus:outline-2 focus:-outline-offset-1 focus:outline-primary;
+    }
+    .input[aria-invalid="true"] {
+        @apply border-danger;
+    }
+    /* A select: wrap it in <span class="select"> for the panel's own
+       arrow in place of the browser's. */
+    .select {
+        @apply relative inline-flex max-w-full;
+    }
+    .select select {
+        @apply w-full cursor-pointer appearance-none pr-9 hover:border-control-hover;
+    }
+    .select::after {
+        content: "";
+        @apply pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 bg-muted;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+    .select:hover::after,
+    .select:focus-within::after {
+        @apply bg-ink;
+    }
+
+    /* Where a file is dropped or chosen (the public verification page). */
+    .dropzone {
+        @apply flex min-h-48 cursor-pointer flex-col items-center justify-center gap-2.5 rounded-xl border-2 border-dashed border-control bg-panel px-5 py-5 text-center sm:min-h-60 sm:gap-3 sm:py-6 transition-colors motion-reduce:transition-none;
+        @apply hover:border-control-hover hover:bg-hover has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary;
+    }
+    .dropzone[data-dragging] {
+        @apply border-primary bg-selected;
+    }
+    /* What a check found, standing in the box's place and as tall as it,
+       so the page never grows. */
+    .verdict {
+        @apply flex min-h-48 flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-line bg-panel px-5 py-5 text-center sm:min-h-60 sm:py-6;
+    }
+    .verdict-success {
+        @apply border-success-edge bg-success-50;
+    }
+    .verdict-warning {
+        @apply border-warn-edge bg-warn-50;
+    }
+    .verdict-danger {
+        @apply border-danger-edge bg-danger-50;
+    }
+
+    .checkbox {
+        @apply size-4 rounded accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+    }
+
+    .card {
+        @apply rounded-xl border border-line bg-canvas;
+    }
+    .card-h {
+        @apply flex flex-wrap items-center justify-between gap-3 border-b border-line-soft px-4.5 py-3.5;
+    }
+
+    /* The navigation's links; the current page carries aria-current. */
+    .nav-link {
+        @apply flex h-8 items-center gap-2 rounded-[7px] px-2.5 text-[0.8125rem] font-medium whitespace-nowrap text-ink-2 transition-colors motion-reduce:transition-none;
+        @apply hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary;
+    }
+    .nav-link[aria-current] {
+        @apply bg-primary-container font-semibold text-on-primary-container;
+    }
+    .nav-link svg {
+        @apply opacity-80;
+    }
+    .nav-link[aria-current] svg {
+        @apply opacity-100;
+    }
+    /* A count beside a link: a quiet hairline tag. */
+    .nav-count {
+        @apply ml-auto inline-flex h-5 items-center rounded-[5px] border border-line px-1.5 text-[0.71875rem] font-medium text-ink-2 tabular-nums;
+    }
+    .nav-link[aria-current] .nav-count {
+        @apply border-transparent bg-canvas;
+    }
+
+    /* A filter with a few choices: the chosen one is raised on a track. */
+    .tabs {
+        @apply inline-flex max-w-full gap-0.5 overflow-x-auto rounded-[9px] bg-track p-0.5 ring-1 ring-track-edge ring-inset;
+    }
+    .tab {
+        @apply inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[7px] px-3 text-[0.8125rem] font-medium whitespace-nowrap text-ink-2 transition-colors motion-reduce:transition-none;
+        @apply hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary;
+    }
+    .tab[aria-current] {
+        @apply bg-raised text-ink shadow-1 ring-1 ring-raised-edge;
+    }
+    .tab-count {
+        @apply text-xs font-normal text-muted tabular-nums;
+    }
+
+    /* Tables of records. */
+    .tbl {
+        @apply w-full border-separate border-spacing-0 text-(length:--ctl-fs);
+    }
+    .tbl th {
+        @apply border-b border-line bg-panel px-4 py-(--head-py) text-left text-xs leading-[1.125rem] font-medium whitespace-nowrap text-muted;
+    }
+    .tbl td {
+        @apply border-b border-line-soft px-4 py-(--cell-py) align-middle leading-snug;
+    }
+    .tbl tbody tr:last-child td {
+        @apply border-b-0;
+    }
+    .tbl tbody tr:hover td {
+        @apply bg-panel;
+    }
+    .tbl tbody tr:has(:checked) td {
+        @apply bg-selected;
+    }
+    .tbl th.r,
+    .tbl td.r {
+        @apply text-right;
+    }
+
+    /* A status in a word, with an icon for its tone: a quiet hairline tag,
+       never a block of colour. */
+    .chip {
+        @apply inline-flex h-5.5 items-center gap-1 rounded-[5px] border border-line bg-canvas px-1.5 text-xs leading-none font-medium whitespace-nowrap text-ink-2;
+    }
+    .chip svg {
+        @apply size-3.5 text-muted;
+    }
+    .chip-ok svg {
+        @apply text-success;
+    }
+    .chip-bad svg {
+        @apply text-danger;
+    }
+    .chip-warn svg {
+        @apply text-warn;
+    }
+    .chip-info svg {
+        @apply text-primary;
+    }
+
+    /* A message: tinted, with a hairline of its own colour. */
+    .notice {
+        @apply flex items-start gap-3 rounded-xl border px-4 py-3 text-sm;
+    }
+    .notice-success {
+        @apply border-success-edge bg-success-50 text-success;
+    }
+    .notice-warning {
+        @apply border-warn-edge bg-warn-50 text-warn;
+    }
+    .notice-error {
+        @apply border-danger-edge bg-danger-50 text-danger;
+    }
+
+    /* Underlined, since the accent may be as dark as the text. */
+    .link {
+        @apply rounded-sm font-medium text-ink underline decoration-control underline-offset-2 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+    }
+
+    /* A choice drawn as a box (the settings page): the radio inside is
+       hidden, and the box shows what is chosen and where the keyboard is. */
+    .choice {
+        @apply relative flex cursor-pointer flex-col gap-2 rounded-lg border border-control bg-canvas p-3 text-[0.8125rem] font-medium text-ink transition-colors motion-reduce:transition-none;
+        @apply hover:border-control-hover has-checked:border-primary has-checked:bg-selected has-checked:ring-1 has-checked:ring-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary;
+    }
+    .choice input {
+        @apply sr-only;
+    }
+    .choice .tick {
+        @apply invisible ml-auto text-primary;
+    }
+    .choice:has(:checked) .tick {
+        @apply visible;
+    }
+
+    /* The navigation stays in view while the page scrolls, unless the
+       settings page says otherwise. It holds for as long as its parent is
+       on screen, so <body> must grow with the page (min-h-dvh, never a
+       fixed height). Down the side it stands as tall as the window. */
+    :root[data-pinned="yes"] .bar {
+        @apply sticky top-0 z-30;
+    }
+    :root[data-pinned="yes"] .bar-side {
+        @apply lg:h-screen lg:self-start;
+    }
+
+    /* The navigation in the organization's colour, or dark in both
+       schemes: inside it the same names mean its own colours, so nothing
+       in the template changes. Its two colours are worked out on <html>,
+       above the navigation, where `primary` still means the accent. */
+    :root[data-bar="accent"] {
+        --bar: var(--color-primary);
+        --on-bar: var(--color-on-primary);
+    }
+    :root[data-bar="dark"] {
+        --bar: var(--color-navy);
+        --on-bar: #faf0eb;
+    }
+    :root:is([data-bar="accent"], [data-bar="dark"]) .bar {
+        @apply border-transparent;
+        background-color: var(--bar);
+        --color-canvas: var(--bar);
+        --color-ink: var(--on-bar);
+        --color-ink-2: color-mix(in oklab, var(--on-bar) 82%, var(--bar));
+        --color-muted: color-mix(in oklab, var(--on-bar) 70%, var(--bar));
+        --color-hover: color-mix(in oklab, var(--on-bar) 12%, var(--bar));
+        --color-chip: color-mix(in oklab, var(--on-bar) 16%, var(--bar));
+        --color-line: color-mix(in oklab, var(--on-bar) 22%, var(--bar));
+        --color-line-soft: color-mix(in oklab, var(--on-bar) 16%, var(--bar));
+        --color-primary-container: color-mix(in oklab, var(--on-bar) 18%, var(--bar));
+        --color-on-primary-container: var(--on-bar);
+        --color-primary: var(--on-bar);
+        --color-on-primary: var(--bar);
+    }
+}

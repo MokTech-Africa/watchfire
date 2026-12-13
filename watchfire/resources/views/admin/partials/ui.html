@@ -1,0 +1,176 @@
+{#- The pieces every page shares. Import with
+    {% import "admin.partials.ui" as ui %}.
+
+    icon(name, class)            an outline icon, 24 by 24, in the text colour
+    certigniter(class)           Certigniter's mark
+    illustration(name)           a drawing for an empty list
+    empty(drawing, title, body)  an empty list: the drawing and two lines
+    chip(tone, symbol, label)    a status in a word, with an icon
+    outcome(value)               a sync's outcome
+    standing(value)              where a certificate stands
+    cause(value, label)          why a certificate left the served records
+    when(moment)                 a time, which the script shows as "5 minutes ago"
+    tabs(items, label)           a filter with counts
+    pager(paging)                where a list stands among its pages
+    search(value, placeholder, label)   a filter form's search box -#}
+
+{% macro icon(name, class="size-5") -%}
+{%- set paths = {
+    "home": '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>',
+    "certificate": '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14.5 2 2 4-4"/>',
+    "held": '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
+    "archive": '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/>',
+    "history": '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7.5V12l3 2"/>',
+    "external": '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
+    "sign-out": '<path d="M9 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3"/><path d="m16 16 4-4-4-4"/><path d="M20 12H9"/>',
+    "sync": '<path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.3l1.7-1.8"/><path d="M20 20v-4.5h-4.5"/>',
+    "shield": '<path d="M12 3l8 3.5v5c0 5-3.4 8.3-8 9.5-4.6-1.2-8-4.5-8-9.5v-5z"/><path d="m9 12 2 2 4-4"/>',
+    "wrench": '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    "search": '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+    "check": '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    "x": '<path d="M6 6l12 12M18 6 6 18"/>',
+    "success": '<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>',
+    "warning": '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5"/><path d="M12 17.1v.2"/>',
+    "error": '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.2v.2"/>',
+    "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.7v.2"/>',
+    "restore": '<path d="m8 13-4-4 4-4"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+    "trash": '<path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l.8 12a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9l.8-12"/><path d="M10 11v6M14 11v6"/>',
+    "chevron-left": '<path d="m14.5 6-6 6 6 6"/>',
+    "chevron-right": '<path d="m9.5 6 6 6-6 6"/>',
+    "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6.5L20.5 7"/>',
+    "log": '<path d="M12 3 3 8l9 5 9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 4.5 9-4.5"/>',
+    "settings": '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    "ban": '<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>',
+    "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/>',
+    "edit": '<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14.5 7.5 3 3"/>',
+    "erase": '<path d="M20 20H9.5l-5-5a2 2 0 0 1 0-2.800l8.200-8.200a2 2 0 0 1 2.800 0l5 5a2 2 0 0 1 0 2.800L13 19.5"/><path d="m8.5 8.5 7 7"/>',
+    "missing": '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.300c-.700.400-1 .900-1 1.700"/><path d="M12 16.800v.200"/>',
+    "plus": '<path d="M12 6v12M6 12h12"/>',
+    "minus": '<path d="M6 12h12"/>',
+    "image": '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m4 18 5-5 4 4 2.5-2.5L20 19"/>',
+    "download": '<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>',
+    "upload": '<path d="M12 16V5"/><path d="m7.5 9.5 4.5-4.5 4.5 4.5"/><path d="M5 19h14"/>',
+    "lock": '<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+    "users": '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 14.2A6.5 6.5 0 0 1 21.5 20"/>',
+    "activity": '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+} -%}
+<svg class="{{ class }} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ paths[name] | safe }}</svg>
+{%- endmacro %}
+
+{#- Certigniter's mark: the C takes the text colour, the i its orange. -#}
+{% macro certigniter(class="size-6") -%}
+<svg class="{{ class }} shrink-0" viewBox="-63 -63 126 126" role="img" aria-label="Certigniter">
+    <path fill="currentColor" d="M-63-63H8v21h-50v84H8v21h-71Z"/>
+    <path class="fill-brand" d="M21-63h42v21H42v13h21v92H21v-113h21v-13Z"/>
+</svg>
+{%- endmacro %}
+
+{% macro illustration(name) -%}
+<svg class="mx-auto h-28 w-auto" viewBox="0 0 160 120" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <ellipse cx="80" cy="106" rx="50" ry="6" class="fill-chip"/>
+    {% if name == "clear" -%}
+    <path d="M80 16l34 13v25c0 22-14 36-34 43-20-7-34-21-34-43V29z" class="fill-canvas stroke-control"/>
+    <circle cx="80" cy="56" r="17" class="fill-success-50 stroke-success"/>
+    <path d="m72 56.5 5.5 5.5L89 50" class="stroke-success" stroke-width="3"/>
+    <path d="M30 40v8M26 44h8M131 70v6M128 73h6" class="stroke-control"/>
+    {%- elif name == "search" -%}
+    <rect x="34" y="26" width="92" height="64" rx="8" class="fill-canvas stroke-control"/>
+    <path d="M46 42h44M46 56h30M46 70h20" class="stroke-chip" stroke-width="5"/>
+    <circle cx="103" cy="68" r="17" class="fill-panel stroke-control-hover" stroke-width="3"/>
+    <path d="m115.5 80.5 13 13" class="stroke-control-hover" stroke-width="4"/>
+    {%- elif name == "sync" -%}
+    <circle cx="80" cy="58" r="36" class="fill-canvas stroke-control"/>
+    <path d="M100 52a21 21 0 0 0-37-8l-4 5" class="stroke-control-hover" stroke-width="3"/>
+    <path d="M58 38v11h11" class="stroke-control-hover" stroke-width="3"/>
+    <path d="M60 64a21 21 0 0 0 37 8l4-5" class="stroke-primary" stroke-width="3"/>
+    <path d="M102 78V67H91" class="stroke-primary" stroke-width="3"/>
+    {%- elif name == "certificate" -%}
+    <rect x="42" y="20" width="76" height="76" rx="7" class="fill-canvas stroke-control"/>
+    <path d="M56 38h48M56 50h34M56 62h22" class="stroke-chip" stroke-width="5"/>
+    <circle cx="98" cy="74" r="10" class="fill-primary-container stroke-primary"/>
+    <path d="m93.5 74.5 3 3 5.5-6" class="stroke-primary" stroke-width="2.5"/>
+    {%- else -%}
+    <path d="M46 52h68v38a8 8 0 0 1-8 8H54a8 8 0 0 1-8-8z" class="fill-canvas stroke-control"/>
+    <rect x="38" y="36" width="84" height="18" rx="5" class="fill-panel stroke-control"/>
+    <path d="M70 70h20" class="stroke-control-hover" stroke-width="3"/>
+    <path d="M124 22v8M120 26h8M32 74v6M29 77h6" class="stroke-control"/>
+    {%- endif %}
+</svg>
+{%- endmacro %}
+
+{% macro empty(drawing, title, body) -%}
+<div class="px-4 py-12 text-center">
+    {{ illustration(drawing) }}
+    <p class="mt-4 text-sm font-semibold text-ink">{{ title }}</p>
+    <p class="mx-auto mt-1 max-w-md text-sm text-muted">{{ body }}</p>
+</div>
+{%- endmacro %}
+
+{#- A status in a word with an icon: tone is ok, bad, warn, info or plain. -#}
+{% macro chip(tone, symbol, label) -%}
+<span class="chip chip-{{ tone }}">{{ icon(symbol, "") }}{{ label }}</span>
+{%- endmacro %}
+
+{% macro outcome(value) -%}
+{%- if value in ["ok", "succeeded"] -%}{{ chip("ok", "success", "Succeeded") }}
+{%- elif value == "failed" -%}{{ chip("bad", "error", "Failed") }}
+{%- else -%}{{ chip("plain", "info", value | capitalize) }}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro standing(value) -%}
+{%- if value == "valid" -%}{{ chip("ok", "success", "Valid") }}
+{%- elif value == "revoked" -%}{{ chip("bad", "ban", "Revoked") }}
+{%- elif value == "expired" -%}{{ chip("warn", "clock", "Expired") }}
+{%- else -%}{{ chip("plain", "info", value | capitalize) }}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro cause(value, label) -%}
+{%- set symbols = { "erased": "erase", "deleted": "trash", "corrected": "edit", "missing": "missing" } -%}
+{{ chip("plain", symbols[value] if value in symbols else "info", label) }}
+{%- endmacro %}
+
+{% macro when(moment) -%}
+<time datetime="{{ moment.iso }}" data-relative title="{{ moment.text }}">{{ moment.text }}</time>
+{%- endmacro %}
+
+{% macro tabs(items, label) -%}
+<nav aria-label="{{ label }}" class="min-w-0">
+    <ul class="tabs">
+        {% for item in items %}
+        <li><a href="{{ item.href }}" class="tab" {% if item.current %}aria-current="true"{% endif %}>{{ item.label }} <span class="tab-count">{{ item.count }}</span></a></li>
+        {% endfor %}
+    </ul>
+</nav>
+{%- endmacro %}
+
+{% macro pager(paging) -%}
+<nav class="flex flex-wrap items-center justify-between gap-3 border-t border-line-soft px-4.5 py-2.5 text-[0.8125rem]" aria-label="Pages">
+    <p class="text-muted tabular-nums">Showing {{ paging.from }}–{{ paging.to }} of {{ paging.total }}</p>
+    {% if paging.pages > 1 %}
+    <div class="flex items-center gap-1.5">
+        <span class="mr-1.5 hidden text-ink-2 tabular-nums sm:inline">Page {{ paging.page }} of {{ paging.pages }}</span>
+        {% if paging.previous %}
+        <a href="{{ paging.previous }}" rel="prev" class="btn btn-sm">{{ icon("chevron-left", "size-4") }}Previous</a>
+        {% else %}
+        <span class="btn btn-sm cursor-not-allowed opacity-55" aria-disabled="true">{{ icon("chevron-left", "size-4") }}Previous</span>
+        {% endif %}
+        {% if paging.next %}
+        <a href="{{ paging.next }}" rel="next" class="btn btn-sm">Next{{ icon("chevron-right", "size-4") }}</a>
+        {% else %}
+        <span class="btn btn-sm cursor-not-allowed opacity-55" aria-disabled="true">Next{{ icon("chevron-right", "size-4") }}</span>
+        {% endif %}
+    </div>
+    {% endif %}
+</nav>
+{%- endmacro %}
+
+{#- The search box of a list's filter form. -#}
+{% macro search(value, placeholder, label, width="w-52") -%}
+<div class="relative">
+    <span class="pointer-events-none absolute inset-y-0 left-0 grid w-9 place-items-center text-faint">{{ icon("search", "size-4") }}</span>
+    <label for="q" class="sr-only">{{ label }}</label>
+    <input id="q" name="q" type="search" value="{{ value | default("", true) }}" placeholder="{{ placeholder }}" class="input {{ width }} pl-9">
+</div>
+{%- endmacro %}

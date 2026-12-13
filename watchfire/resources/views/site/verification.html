@@ -1,0 +1,137 @@
+{% extends "site.layout" %}
+{% import "admin.partials.ui" as ui %}
+{% block title %}Verify a certificate{% endblock %}
+{% block width %}max-w-5xl{% endblock %}
+{% block content %}
+{# Three parts that fit one screen: what this is, the box for a file, and
+   the lookup. Side by side on a wide screen; on a narrow one the box comes
+   second, above the lookup. #}
+<div class="grid gap-x-12 gap-y-4 sm:gap-y-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center">
+    <div class="lg:self-end">
+        <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Verify a certificate</h1>
+        <p class="mt-1.5 text-sm text-ink-2 sm:mt-2 sm:text-base">Check that a certificate from {{ organization }} is genuine and still stands. Drop its PDF in the box, or look it up by its ID.</p>
+    </div>
+
+    {# The box is the file input's label: click it, press Enter on it, or
+       drop a file anywhere on this card. verification.js does the rest,
+       and shows what it finds in the box's place. #}
+    <section aria-labelledby="check" class="card p-3 sm:p-4 lg:col-start-2 lg:row-span-2 lg:row-start-1" data-drop-area>
+        <h2 id="check" class="sr-only">Check a PDF</h2>
+        <label class="dropzone" data-dropzone>
+            <input type="file" accept="application/pdf,.pdf" class="sr-only" aria-describedby="private">
+            <span class="grid size-12 place-items-center rounded-full bg-canvas text-ink-2 ring-1 ring-line">{{ ui.icon("upload", "size-6") }}</span>
+            <span>
+                <span class="block text-[0.9375rem] font-semibold" data-idle>Drop the certificate PDF here</span>
+                <span class="hidden text-[0.9375rem] font-semibold" data-over>Let go to check it</span>
+                <span class="mt-1 block text-sm text-muted">or <span class="font-medium text-ink underline decoration-control underline-offset-2">choose a file</span> from your device</span>
+            </span>
+            <span id="private" class="max-w-xs text-xs text-balance text-muted">{{ ui.icon("lock", "mr-1 inline size-3.5 align-[-0.15em]") }}The file is not sent anywhere: its fingerprint is worked out in your browser.</span>
+        </label>
+        <div id="result" class="empty:hidden focus:outline-none" tabindex="-1" aria-live="polite"></div>
+        <noscript><p class="notice notice-warning mt-3">Checking a file needs JavaScript, which is off in your browser. Look the certificate up by its ID instead.</p></noscript>
+    </section>
+
+    <section aria-labelledby="lookup" class="lg:self-start">
+        <h2 id="lookup" class="text-sm font-semibold"><label for="certificate">Or look it up by its ID</label></h2>
+        <form method="get" action="/verification" class="mt-2 flex items-start gap-2" role="search">
+            <div class="min-w-0 flex-1">
+                <input id="certificate" name="certificate" value="{{ missing | default("", true) }}" required maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Certificate ID"
+                       aria-describedby="{{ "lookup-error" if missing else "lookup-hint" }}" {% if missing %}aria-invalid="true"{% endif %}
+                       class="input w-full font-mono">
+            </div>
+            <button type="submit" class="btn btn-primary">{{ ui.icon("search", "size-4") }}Look up</button>
+        </form>
+        {% if missing %}
+        <p id="lookup-error" class="mt-1.5 flex items-start gap-1.5 text-[0.8125rem] text-danger">{{ ui.icon("error", "mt-px size-4") }}No certificate with that ID is served here. Check it against the certificate, letter by letter.</p>
+        {% else %}
+        <p id="lookup-hint" class="mt-1.5 text-xs text-muted max-sm:sr-only">Printed on the certificate, and the last part of the address its QR code opens.</p>
+        {% endif %}
+    </section>
+</div>
+
+{# What the check says, one template for each outcome: verification.js
+   shows the one that fits in the box's place, puts the file's name where
+   data-fill="file" is and the certificate's page where data-href="page"
+   is, and brings the box back when a data-again button is pressed. Change
+   the words here; the script needs no change. #}
+{% macro again(label="Check another file") %}<button type="button" class="btn" data-again>{{ label }}</button>{% endmacro %}
+<template id="result-checking">
+    <div class="verdict">
+        <svg class="size-9 text-muted motion-safe:animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9" /></svg>
+        <p class="break-all text-sm text-ink-2">Checking <span class="font-medium text-ink" data-fill="file"></span>…</p>
+    </div>
+</template>
+<template id="result-valid">
+    <div class="verdict verdict-success">
+        <span class="text-success">{{ ui.icon("success", "size-10") }}</span>
+        <p class="text-base font-semibold">Genuine, unchanged and valid</p>
+        <p class="max-w-sm break-words text-sm text-ink-2"><span class="font-medium text-ink" data-fill="file"></span> is exactly the file {{ organization }} issued.</p>
+        <p class="mt-2 flex flex-wrap justify-center gap-2"><a data-href="page" class="btn btn-primary">See the certificate</a>{{ again() }}</p>
+    </div>
+</template>
+<template id="result-revoked">
+    <div class="verdict verdict-danger">
+        <span class="text-danger">{{ ui.icon("ban", "size-10") }}</span>
+        <p class="text-base font-semibold">Genuine, but revoked</p>
+        <p class="max-w-sm break-words text-sm text-ink-2"><span class="font-medium text-ink" data-fill="file"></span> is the file {{ organization }} issued, and the certificate has since been revoked.</p>
+        <p class="mt-2 flex flex-wrap justify-center gap-2"><a data-href="page" class="btn btn-primary">See why</a>{{ again() }}</p>
+    </div>
+</template>
+<template id="result-expired">
+    <div class="verdict verdict-warning">
+        <span class="text-warn">{{ ui.icon("clock", "size-10") }}</span>
+        <p class="text-base font-semibold">Genuine, but expired</p>
+        <p class="max-w-sm break-words text-sm text-ink-2"><span class="font-medium text-ink" data-fill="file"></span> is the file {{ organization }} issued, and the certificate has passed its expiry date.</p>
+        <p class="mt-2 flex flex-wrap justify-center gap-2"><a data-href="page" class="btn btn-primary">See the certificate</a>{{ again() }}</p>
+    </div>
+</template>
+<template id="result-not-found">
+    <div class="verdict verdict-danger">
+        <span class="text-danger">{{ ui.icon("error", "size-10") }}</span>
+        <p class="text-base font-semibold">Not issued by {{ organization }}, or changed</p>
+        <p class="max-w-sm break-words text-sm text-ink-2"><span class="font-medium text-ink" data-fill="file"></span> matches nothing issued. A certificate that was scanned, saved again or edited no longer matches: try the original file, or its ID.</p>
+        <p class="mt-2">{{ again("Check another file") }}</p>
+    </div>
+</template>
+<template id="result-not-pdf">
+    <div class="verdict verdict-warning">
+        <span class="text-warn">{{ ui.icon("warning", "size-10") }}</span>
+        <p class="text-base font-semibold">That is not a PDF</p>
+        <p class="max-w-sm break-words text-sm text-ink-2"><span class="font-medium text-ink" data-fill="file"></span> can't be a certificate: they are issued as PDF files.</p>
+        <p class="mt-2">{{ again("Choose the PDF") }}</p>
+    </div>
+</template>
+<template id="result-too-large">
+    <div class="verdict verdict-warning">
+        <span class="text-warn">{{ ui.icon("warning", "size-10") }}</span>
+        <p class="text-base font-semibold">That file is too large</p>
+        <p class="max-w-sm break-words text-sm text-ink-2"><span class="font-medium text-ink" data-fill="file"></span> is over 50 MB, larger than any certificate.</p>
+        <p class="mt-2">{{ again("Choose the certificate") }}</p>
+    </div>
+</template>
+<template id="result-busy">
+    <div class="verdict verdict-warning">
+        <span class="text-warn">{{ ui.icon("clock", "size-10") }}</span>
+        <p class="text-base font-semibold">Wait a minute</p>
+        <p class="max-w-sm text-sm text-ink-2">Too many files were checked from your network just now.</p>
+        <p class="mt-2">{{ again("Try again") }}</p>
+    </div>
+</template>
+<template id="result-unsupported">
+    <div class="verdict verdict-warning">
+        <span class="text-warn">{{ ui.icon("warning", "size-10") }}</span>
+        <p class="text-base font-semibold">This browser can't check a file here</p>
+        <p class="max-w-sm text-sm text-ink-2">Use an up-to-date browser over a secure (https) address, or look the certificate up by its ID.</p>
+        <p class="mt-2">{{ again("Back") }}</p>
+    </div>
+</template>
+<template id="result-failed">
+    <div class="verdict verdict-danger">
+        <span class="text-danger">{{ ui.icon("error", "size-10") }}</span>
+        <p class="text-base font-semibold">The check did not go through</p>
+        <p class="max-w-sm break-words text-sm text-ink-2"><span class="font-medium text-ink" data-fill="file"></span> could not be checked. Check your connection and try again.</p>
+        <p class="mt-2">{{ again("Try again") }}</p>
+    </div>
+</template>
+{% endblock %}
+{% block scripts %}<script src="/verification.js" defer></script>{% endblock %}

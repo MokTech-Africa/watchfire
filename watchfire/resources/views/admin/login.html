@@ -1,0 +1,54 @@
+{% extends "admin.layout" %}
+{% import "admin.partials.ui" as ui %}
+{% block title %}Sign in{% endblock %}
+{% block body %}
+<main id="main" class="grid min-h-dvh place-items-center px-4 py-12">
+    <div class="w-full max-w-sm">
+        <div class="text-center">
+            <div class="flex items-center justify-center gap-3">
+                {% if panel.logo_url %}
+                <img src="{{ panel.logo_url }}" alt="{{ organization }}" class="h-11 w-auto max-w-44 object-contain">
+                <span class="text-faint">{{ ui.icon("plus", "size-4") }}<span class="sr-only">with</span></span>
+                {% endif %}
+                {{ ui.certigniter("size-10") }}
+            </div>
+            <h1 class="mt-5 text-xl font-semibold tracking-tight">Sign in to the admin panel</h1>
+            <p class="mt-1 text-sm text-muted">{{ organization }} · {{ panel.title }}</p>
+        </div>
+
+        <form method="post" action="/admin/login" class="card mt-6 space-y-4 p-6" novalidate>
+            {{ csrf_field() }}
+            {% set status = session("status") %}
+            {% if status %}<p role="status" class="text-sm text-muted">{{ status }}</p>{% endif %}
+            <div>
+                <label for="email" class="block text-[0.8125rem] font-medium text-ink-2">Email address</label>
+                <div class="relative mt-1.5">
+                    <span class="pointer-events-none absolute inset-y-0 left-0 grid w-10 place-items-center text-faint">{{ ui.icon("mail", "size-4") }}</span>
+                    <input id="email" name="email" type="email" value="{{ old("email") }}" required autocomplete="username" autofocus
+                           {% if error("email") %}aria-invalid="true" aria-describedby="email-error"{% endif %}
+                           class="input block w-full pl-10">
+                </div>
+                {% if error("email") %}
+                <p id="email-error" class="mt-1.5 flex items-start gap-1.5 text-[0.8125rem] text-danger">{{ ui.icon("error", "mt-px size-4") }}{{ error("email") }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label for="password" class="block text-[0.8125rem] font-medium text-ink-2">Password</label>
+                <div class="relative mt-1.5">
+                    <span class="pointer-events-none absolute inset-y-0 left-0 grid w-10 place-items-center text-faint">{{ ui.icon("lock", "size-4") }}</span>
+                    <input id="password" name="password" type="password" required autocomplete="current-password"
+                           {% if error("password") %}aria-invalid="true" aria-describedby="password-error"{% endif %}
+                           class="input block w-full pl-10">
+                </div>
+                {% if error("password") %}
+                <p id="password-error" class="mt-1.5 flex items-start gap-1.5 text-[0.8125rem] text-danger">{{ ui.icon("error", "mt-px size-4") }}{{ error("password") }}</p>
+                {% endif %}
+            </div>
+            <button type="submit" data-busy-label="Signing in…" class="btn btn-primary w-full">Sign in</button>
+        </form>
+
+        <p class="mt-4 text-center text-xs text-muted">No account? Another admin adds you under Admins, or whoever runs this server with <code>admin:create</code>.</p>
+        <p class="mt-2 text-center text-xs text-muted">Looking for a certificate? <a href="/verification" class="link">Check one here</a>.</p>
+    </div>
+</main>
+{% endblock %}

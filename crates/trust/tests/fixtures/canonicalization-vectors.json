@@ -1,0 +1,688 @@
+{
+  "note": "Canonical N-Quads from the reference implementation (jsonld 8.3.3 toRDF in safe mode, then rdf-canonize 4.0.1 RDFC-1.0, its default work factor). crates/trust/tests/linked_data.rs and resources/js/tests/utils/linkedData.test.js both hold to them.",
+  "cases": [
+    {
+      "name": "an Open Badges credential as we sign it",
+      "document": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+        ],
+        "id": "https://certigniter.test/c/CERT-2026-ABCD1234EFGH",
+        "type": [
+          "VerifiableCredential",
+          "OpenBadgeCredential"
+        ],
+        "issuer": {
+          "id": "did:web:certigniter.test:issuers:01JC0000000000000000000000",
+          "type": [
+            "Profile"
+          ],
+          "name": "Acme \"Training\" Ltd"
+        },
+        "validFrom": "2026-01-02T03:04:05Z",
+        "validUntil": "2028-01-02T03:04:05Z",
+        "name": "First Aid",
+        "credentialSubject": {
+          "id": "urn:uuid:5b6f2f0e-1c9a-5c1e-9d8a-0f0e1d2c3b4a",
+          "type": [
+            "AchievementSubject"
+          ],
+          "identifier": [
+            {
+              "type": "IdentityObject",
+              "identityHash": "sha256$abc",
+              "identityType": "emailAddress",
+              "hashed": true,
+              "salt": "0123456789abcdef"
+            }
+          ],
+          "achievement": {
+            "id": "https://certigniter.test/achievements/01JC1000000000000000000000",
+            "type": [
+              "Achievement"
+            ],
+            "name": "First Aid",
+            "description": "Line one\nline two\ttab é ✓",
+            "criteria": {
+              "narrative": "Pass the test."
+            },
+            "image": {
+              "id": "https://certigniter.test/achievements/01JC1000000000000000000000/image",
+              "type": "Image"
+            }
+          }
+        }
+      },
+      "nquads": "<did:web:certigniter.test:issuers:01JC0000000000000000000000> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#Profile> .\n<did:web:certigniter.test:issuers:01JC0000000000000000000000> <https://schema.org/name> \"Acme \\\"Training\\\" Ltd\" .\n<https://certigniter.test/achievements/01JC1000000000000000000000/image> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#Image> .\n<https://certigniter.test/achievements/01JC1000000000000000000000> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#Achievement> .\n<https://certigniter.test/achievements/01JC1000000000000000000000> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#Criteria> _:c14n1 .\n<https://certigniter.test/achievements/01JC1000000000000000000000> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#image> <https://certigniter.test/achievements/01JC1000000000000000000000/image> .\n<https://certigniter.test/achievements/01JC1000000000000000000000> <https://schema.org/description> \"Line one\\nline two\\ttab é ✓\" .\n<https://certigniter.test/achievements/01JC1000000000000000000000> <https://schema.org/name> \"First Aid\" .\n<https://certigniter.test/c/CERT-2026-ABCD1234EFGH> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#OpenBadgeCredential> .\n<https://certigniter.test/c/CERT-2026-ABCD1234EFGH> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/2018/credentials#VerifiableCredential> .\n<https://certigniter.test/c/CERT-2026-ABCD1234EFGH> <https://schema.org/name> \"First Aid\" .\n<https://certigniter.test/c/CERT-2026-ABCD1234EFGH> <https://www.w3.org/2018/credentials#credentialSubject> <urn:uuid:5b6f2f0e-1c9a-5c1e-9d8a-0f0e1d2c3b4a> .\n<https://certigniter.test/c/CERT-2026-ABCD1234EFGH> <https://www.w3.org/2018/credentials#issuer> <did:web:certigniter.test:issuers:01JC0000000000000000000000> .\n<https://certigniter.test/c/CERT-2026-ABCD1234EFGH> <https://www.w3.org/2018/credentials#validFrom> \"2026-01-02T03:04:05Z\"^^<http://www.w3.org/2001/XMLSchema#dateTime> .\n<https://certigniter.test/c/CERT-2026-ABCD1234EFGH> <https://www.w3.org/2018/credentials#validUntil> \"2028-01-02T03:04:05Z\"^^<http://www.w3.org/2001/XMLSchema#dateTime> .\n<urn:uuid:5b6f2f0e-1c9a-5c1e-9d8a-0f0e1d2c3b4a> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#AchievementSubject> .\n<urn:uuid:5b6f2f0e-1c9a-5c1e-9d8a-0f0e1d2c3b4a> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#achievement> <https://certigniter.test/achievements/01JC1000000000000000000000> .\n<urn:uuid:5b6f2f0e-1c9a-5c1e-9d8a-0f0e1d2c3b4a> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#identifier> _:c14n0 .\n_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#IdentityObject> .\n_:c14n0 <https://purl.imsglobal.org/spec/vc/ob/vocab.html#hashed> \"true\"^^<https://www.w3.org/2001/XMLSchema#boolean> .\n_:c14n0 <https://purl.imsglobal.org/spec/vc/ob/vocab.html#identityHash> \"sha256$abc\" .\n_:c14n0 <https://purl.imsglobal.org/spec/vc/ob/vocab.html#identityType> \"emailAddress\" .\n_:c14n0 <https://purl.imsglobal.org/spec/vc/ob/vocab.html#salt> \"0123456789abcdef\" .\n_:c14n1 <https://purl.imsglobal.org/spec/vc/ob/vocab.html#narrative> \"Pass the test.\" .\n"
+    },
+    {
+      "name": "no expiry, empty criteria, a page-domain issuer",
+      "document": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+        ],
+        "id": "https://certigniter.test/c/CERT-2026-X",
+        "type": [
+          "VerifiableCredential",
+          "OpenBadgeCredential"
+        ],
+        "issuer": {
+          "id": "did:web:credentials.example.com",
+          "type": [
+            "Profile"
+          ],
+          "name": "Acme"
+        },
+        "validFrom": "2026-01-02T03:04:05Z",
+        "name": "Badge",
+        "credentialSubject": {
+          "id": "urn:uuid:1",
+          "type": [
+            "AchievementSubject"
+          ],
+          "identifier": [
+            {
+              "type": "IdentityObject",
+              "identityHash": "sha256$abc",
+              "identityType": "emailAddress",
+              "hashed": true,
+              "salt": "s"
+            }
+          ],
+          "achievement": {
+            "id": "https://certigniter.test/achievements/1",
+            "type": [
+              "Achievement"
+            ],
+            "name": "Badge",
+            "description": "d",
+            "criteria": {}
+          }
+        }
+      },
+      "nquads": "<did:web:credentials.example.com> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#Profile> .\n<did:web:credentials.example.com> <https://schema.org/name> \"Acme\" .\n<https://certigniter.test/achievements/1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#Achievement> .\n<https://certigniter.test/achievements/1> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#Criteria> _:c14n0 .\n<https://certigniter.test/achievements/1> <https://schema.org/description> \"d\" .\n<https://certigniter.test/achievements/1> <https://schema.org/name> \"Badge\" .\n<https://certigniter.test/c/CERT-2026-X> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#OpenBadgeCredential> .\n<https://certigniter.test/c/CERT-2026-X> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/2018/credentials#VerifiableCredential> .\n<https://certigniter.test/c/CERT-2026-X> <https://schema.org/name> \"Badge\" .\n<https://certigniter.test/c/CERT-2026-X> <https://www.w3.org/2018/credentials#credentialSubject> <urn:uuid:1> .\n<https://certigniter.test/c/CERT-2026-X> <https://www.w3.org/2018/credentials#issuer> <did:web:credentials.example.com> .\n<https://certigniter.test/c/CERT-2026-X> <https://www.w3.org/2018/credentials#validFrom> \"2026-01-02T03:04:05Z\"^^<http://www.w3.org/2001/XMLSchema#dateTime> .\n<urn:uuid:1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#AchievementSubject> .\n<urn:uuid:1> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#achievement> <https://certigniter.test/achievements/1> .\n<urn:uuid:1> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#identifier> _:c14n1 .\n_:c14n1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#IdentityObject> .\n_:c14n1 <https://purl.imsglobal.org/spec/vc/ob/vocab.html#hashed> \"true\"^^<https://www.w3.org/2001/XMLSchema#boolean> .\n_:c14n1 <https://purl.imsglobal.org/spec/vc/ob/vocab.html#identityHash> \"sha256$abc\" .\n_:c14n1 <https://purl.imsglobal.org/spec/vc/ob/vocab.html#identityType> \"emailAddress\" .\n_:c14n1 <https://purl.imsglobal.org/spec/vc/ob/vocab.html#salt> \"s\" .\n"
+    },
+    {
+      "name": "proof options",
+      "document": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+        ],
+        "type": "DataIntegrityProof",
+        "cryptosuite": "eddsa-rdfc-2022",
+        "verificationMethod": "did:web:certigniter.test:issuers:01JC0000000000000000000000#01JC2000000000000000000000",
+        "proofPurpose": "assertionMethod"
+      },
+      "nquads": "_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/security#DataIntegrityProof> .\n_:c14n0 <https://w3id.org/security#cryptosuite> \"eddsa-rdfc-2022\"^^<https://w3id.org/security#cryptosuiteString> .\n_:c14n0 <https://w3id.org/security#proofPurpose> <https://w3id.org/security#assertionMethod> .\n_:c14n0 <https://w3id.org/security#verificationMethod> <did:web:certigniter.test:issuers:01JC0000000000000000000000#01JC2000000000000000000000> .\n"
+    },
+    {
+      "name": "proof options with a created date",
+      "document": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+        ],
+        "type": "DataIntegrityProof",
+        "cryptosuite": "eddsa-rdfc-2022",
+        "created": "2026-01-02T03:04:05Z",
+        "verificationMethod": "did:web:a#k",
+        "proofPurpose": "assertionMethod"
+      },
+      "nquads": "_:c14n0 <http://purl.org/dc/terms/created> \"2026-01-02T03:04:05Z\"^^<http://www.w3.org/2001/XMLSchema#dateTime> .\n_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/security#DataIntegrityProof> .\n_:c14n0 <https://w3id.org/security#cryptosuite> \"eddsa-rdfc-2022\"^^<https://w3id.org/security#cryptosuiteString> .\n_:c14n0 <https://w3id.org/security#proofPurpose> <https://w3id.org/security#assertionMethod> .\n_:c14n0 <https://w3id.org/security#verificationMethod> <did:web:a#k> .\n"
+    },
+    {
+      "name": "control characters, quotes and non-ASCII escaped",
+      "document": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+        ],
+        "id": "https://x.test/c/2",
+        "type": [
+          "VerifiableCredential",
+          "OpenBadgeCredential"
+        ],
+        "issuer": {
+          "id": "did:web:x.test%3A8443:issuers:01JC",
+          "type": [
+            "Profile"
+          ],
+          "name": "\u0000\u0001\u0007\b\u000b\f\r\u001f\\ \" emoji 😀 rtl ‏"
+        },
+        "validFrom": "2026-01-02T03:04:05Z",
+        "credentialSubject": {
+          "id": "urn:uuid:2",
+          "type": [
+            "AchievementSubject"
+          ],
+          "achievement": {
+            "id": "https://x.test/a/<2>",
+            "type": [
+              "Achievement"
+            ],
+            "name": "N",
+            "description": "",
+            "criteria": {
+              "narrative": "Ünïcödé"
+            }
+          }
+        }
+      },
+      "nquads": "<did:web:x.test%3A8443:issuers:01JC> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#Profile> .\n<did:web:x.test%3A8443:issuers:01JC> <https://schema.org/name> \"\\u0000\\u0001\\u0007\\b\\u000B\\f\\r\\u001F\\u007F\\\\ \\\" emoji 😀 rtl ‏\" .\n<https://x.test/a/\\u003C2\\u003E> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#Achievement> .\n<https://x.test/a/\\u003C2\\u003E> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#Criteria> _:c14n0 .\n<https://x.test/a/\\u003C2\\u003E> <https://schema.org/description> \"\" .\n<https://x.test/a/\\u003C2\\u003E> <https://schema.org/name> \"N\" .\n<https://x.test/c/2> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#OpenBadgeCredential> .\n<https://x.test/c/2> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/2018/credentials#VerifiableCredential> .\n<https://x.test/c/2> <https://www.w3.org/2018/credentials#credentialSubject> <urn:uuid:2> .\n<https://x.test/c/2> <https://www.w3.org/2018/credentials#issuer> <did:web:x.test%3A8443:issuers:01JC> .\n<https://x.test/c/2> <https://www.w3.org/2018/credentials#validFrom> \"2026-01-02T03:04:05Z\"^^<http://www.w3.org/2001/XMLSchema#dateTime> .\n<urn:uuid:2> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#AchievementSubject> .\n<urn:uuid:2> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#achievement> <https://x.test/a/\\u003C2\\u003E> .\n_:c14n0 <https://purl.imsglobal.org/spec/vc/ob/vocab.html#narrative> \"Ünïcödé\" .\n"
+    },
+    {
+      "name": "two chains of blank nodes tied at first degree",
+      "document": {
+        "@context": [
+          {
+            "@vocab": "https://ex.test/"
+          }
+        ],
+        "@graph": [
+          {
+            "@id": "_:a",
+            "knows": {
+              "@id": "_:b"
+            }
+          },
+          {
+            "@id": "_:b",
+            "knows": {
+              "@id": "_:c"
+            }
+          },
+          {
+            "@id": "_:x",
+            "knows": {
+              "@id": "_:y"
+            }
+          },
+          {
+            "@id": "_:y",
+            "knows": {
+              "@id": "_:z"
+            }
+          },
+          {
+            "@id": "_:c",
+            "name": "end"
+          },
+          {
+            "@id": "_:z",
+            "name": "end"
+          }
+        ]
+      },
+      "nquads": "_:c14n0 <https://ex.test/name> \"end\" .\n_:c14n1 <https://ex.test/knows> _:c14n0 .\n_:c14n2 <https://ex.test/knows> _:c14n1 .\n_:c14n3 <https://ex.test/name> \"end\" .\n_:c14n4 <https://ex.test/knows> _:c14n3 .\n_:c14n5 <https://ex.test/knows> _:c14n4 .\n"
+    },
+    {
+      "name": "blank nodes told apart only by what they point to",
+      "document": {
+        "@context": [
+          {
+            "@vocab": "https://ex.test/"
+          }
+        ],
+        "id": "https://x.test/s",
+        "rel": [
+          {
+            "p": "v"
+          },
+          {
+            "p": "v"
+          },
+          {
+            "p": "v",
+            "q": {
+              "p": "v"
+            }
+          },
+          {
+            "q": {
+              "p": "v"
+            }
+          }
+        ]
+      },
+      "nquads": "_:c14n0 <https://ex.test/q> _:c14n4 .\n_:c14n1 <https://ex.test/id> \"https://x.test/s\" .\n_:c14n1 <https://ex.test/rel> _:c14n0 .\n_:c14n1 <https://ex.test/rel> _:c14n2 .\n_:c14n1 <https://ex.test/rel> _:c14n5 .\n_:c14n1 <https://ex.test/rel> _:c14n6 .\n_:c14n2 <https://ex.test/p> \"v\" .\n_:c14n2 <https://ex.test/q> _:c14n3 .\n_:c14n3 <https://ex.test/p> \"v\" .\n_:c14n4 <https://ex.test/p> \"v\" .\n_:c14n5 <https://ex.test/p> \"v\" .\n_:c14n6 <https://ex.test/p> \"v\" .\n"
+    },
+    {
+      "name": "a cycle of blank nodes",
+      "document": {
+        "@context": [
+          {
+            "@vocab": "https://ex.test/"
+          }
+        ],
+        "@graph": [
+          {
+            "@id": "_:a",
+            "knows": [
+              {
+                "@id": "_:b"
+              },
+              {
+                "@id": "_:c"
+              }
+            ]
+          },
+          {
+            "@id": "_:b",
+            "knows": {
+              "@id": "_:a"
+            }
+          },
+          {
+            "@id": "_:c",
+            "knows": {
+              "@id": "_:a"
+            }
+          }
+        ]
+      },
+      "nquads": "_:c14n0 <https://ex.test/knows> _:c14n1 .\n_:c14n0 <https://ex.test/knows> _:c14n2 .\n_:c14n1 <https://ex.test/knows> _:c14n0 .\n_:c14n2 <https://ex.test/knows> _:c14n0 .\n"
+    },
+    {
+      "name": "lists, nested lists, numbers and a blank-node pair",
+      "document": {
+        "@context": {
+          "@vocab": "https://ex.test/"
+        },
+        "@graph": [
+          {
+            "@id": "_:e",
+            "p": {
+              "@id": "_:f"
+            },
+            "n": "1"
+          },
+          {
+            "@id": "_:f",
+            "p": {
+              "@id": "_:e"
+            },
+            "n": "1"
+          },
+          {
+            "@id": "https://ex.test/g",
+            "l": {
+              "@list": [
+                1,
+                2.5,
+                true,
+                "x",
+                {
+                  "@id": "_:e"
+                },
+                []
+              ]
+            },
+            "d": [
+              1e+21,
+              0,
+              9007199254740991,
+              12,
+              1
+            ]
+          }
+        ]
+      },
+      "nquads": "<https://ex.test/g> <https://ex.test/d> \"0\"^^<http://www.w3.org/2001/XMLSchema#integer> .\n<https://ex.test/g> <https://ex.test/d> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer> .\n<https://ex.test/g> <https://ex.test/d> \"1.0E21\"^^<http://www.w3.org/2001/XMLSchema#double> .\n<https://ex.test/g> <https://ex.test/d> \"12\"^^<http://www.w3.org/2001/XMLSchema#integer> .\n<https://ex.test/g> <https://ex.test/d> \"9007199254740991\"^^<http://www.w3.org/2001/XMLSchema#integer> .\n<https://ex.test/g> <https://ex.test/l> _:c14n6 .\n_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .\n_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .\n_:c14n1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"2.5E0\"^^<http://www.w3.org/2001/XMLSchema#double> .\n_:c14n1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:c14n4 .\n_:c14n2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> _:c14n3 .\n_:c14n2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:c14n0 .\n_:c14n3 <https://ex.test/n> \"1\" .\n_:c14n3 <https://ex.test/p> _:c14n5 .\n_:c14n4 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"true\"^^<http://www.w3.org/2001/XMLSchema#boolean> .\n_:c14n4 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:c14n7 .\n_:c14n5 <https://ex.test/n> \"1\" .\n_:c14n5 <https://ex.test/p> _:c14n3 .\n_:c14n6 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer> .\n_:c14n6 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:c14n1 .\n_:c14n7 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"x\" .\n_:c14n7 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:c14n2 .\n"
+    },
+    {
+      "name": "blank nodes that point at themselves",
+      "document": {
+        "@context": {
+          "@vocab": "https://ex.test/"
+        },
+        "@graph": [
+          {
+            "@id": "_:a",
+            "p": {
+              "@id": "_:a"
+            },
+            "n": "11"
+          },
+          {
+            "@id": "_:b",
+            "p": {
+              "@id": "_:b"
+            },
+            "n": "y11"
+          },
+          {
+            "@id": "https://ex.test/s",
+            "r": [
+              {
+                "@id": "_:a"
+              },
+              {
+                "@id": "_:b"
+              }
+            ]
+          }
+        ]
+      },
+      "nquads": "<https://ex.test/s> <https://ex.test/r> _:c14n0 .\n<https://ex.test/s> <https://ex.test/r> _:c14n1 .\n_:c14n0 <https://ex.test/n> \"y11\" .\n_:c14n0 <https://ex.test/p> _:c14n0 .\n_:c14n1 <https://ex.test/n> \"11\" .\n_:c14n1 <https://ex.test/p> _:c14n1 .\n"
+    },
+    {
+      "name": "a type no context defines (safe mode)",
+      "document": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+        ],
+        "id": "https://certigniter.test/c/CERT-2026-ABCD1234EFGH",
+        "type": [
+          "VerifiableCredential",
+          "OpenBadgeCredential"
+        ],
+        "issuer": {
+          "id": "did:web:certigniter.test:issuers:01JC0000000000000000000000",
+          "type": [
+            "Profile"
+          ],
+          "name": "Acme \"Training\" Ltd"
+        },
+        "validFrom": "2026-01-02T03:04:05Z",
+        "validUntil": "2028-01-02T03:04:05Z",
+        "name": "First Aid",
+        "credentialSubject": {
+          "id": "urn:uuid:5b6f2f0e-1c9a-5c1e-9d8a-0f0e1d2c3b4a",
+          "type": [
+            "AchievementSubject"
+          ],
+          "identifier": [
+            {
+              "type": "IdentityObject",
+              "identityHash": "sha256$abc",
+              "identityType": "emailAddress",
+              "hashed": true,
+              "salt": "0123456789abcdef"
+            }
+          ],
+          "achievement": {
+            "id": "https://certigniter.test/achievements/01JC1000000000000000000000",
+            "type": [
+              "Achievement"
+            ],
+            "name": "First Aid",
+            "description": "Line one\nline two\ttab é ✓",
+            "criteria": {
+              "narrative": "Pass the test."
+            },
+            "image": {
+              "id": "https://certigniter.test/achievements/01JC1000000000000000000000/image",
+              "type": "Image"
+            }
+          }
+        },
+        "credentialSchema": [
+          {
+            "id": "https://purl.imsglobal.org/spec/ob/v3p0/schema/json/ob_v3p0_achievementcredential_schema.json",
+            "type": "1EdTechJsonSchemaValidator2019"
+          }
+        ]
+      },
+      "error": true
+    },
+    {
+      "name": "an undefined property (safe mode)",
+      "document": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+        ],
+        "id": "relative/path",
+        "type": [
+          "VerifiableCredential",
+          "OpenBadgeCredential",
+          "CustomType"
+        ],
+        "issuer": "did:web:x.test",
+        "validFrom": "2026-01-02T03:04:05Z",
+        "credentialSubject": [
+          {
+            "id": "_:subj",
+            "type": "AchievementSubject",
+            "knows": {
+              "id": "_:subj"
+            }
+          },
+          {
+            "type": "AchievementSubject",
+            "name": "anon"
+          }
+        ],
+        "name": [
+          "a",
+          "b"
+        ],
+        "description": {
+          "@value": "x",
+          "@language": "en"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "blank-node triangles too tangled to canonicalize",
+      "document": {
+        "@context": [
+          {
+            "@vocab": "https://ex.test/"
+          }
+        ],
+        "@graph": [
+          {
+            "@id": "_:a",
+            "knows": {
+              "@id": "_:b"
+            }
+          },
+          {
+            "@id": "_:b",
+            "knows": {
+              "@id": "_:c"
+            }
+          },
+          {
+            "@id": "_:c",
+            "knows": {
+              "@id": "_:a"
+            }
+          },
+          {
+            "@id": "_:d",
+            "knows": {
+              "@id": "_:e"
+            }
+          },
+          {
+            "@id": "_:e",
+            "knows": {
+              "@id": "_:f"
+            }
+          },
+          {
+            "@id": "_:f",
+            "knows": {
+              "@id": "_:d"
+            }
+          }
+        ]
+      },
+      "error": true
+    },
+    {
+      "name": "a term of a type's scope on an untyped node inside it (type-scoped contexts don't propagate)",
+      "document": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+        ],
+        "id": "https://x.test/c/1",
+        "type": [
+          "VerifiableCredential",
+          "OpenBadgeCredential"
+        ],
+        "issuer": {
+          "id": "did:web:x.test",
+          "type": [
+            "Profile"
+          ],
+          "name": "X"
+        },
+        "validFrom": "2026-01-02T03:04:05Z",
+        "credentialSubject": {
+          "id": "urn:uuid:1",
+          "type": [
+            "AchievementSubject"
+          ],
+          "achievement": {
+            "id": "https://x.test/a",
+            "type": [
+              "Achievement"
+            ],
+            "name": "A",
+            "criteria": {
+              "narrative": "n"
+            },
+            "creator": {
+              "id": "https://x.test/p",
+              "achievementType": "Badge"
+            }
+          }
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "a term of a type's scope on its untyped criteria",
+      "document": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+        ],
+        "id": "https://x.test/c/1",
+        "type": [
+          "VerifiableCredential",
+          "OpenBadgeCredential"
+        ],
+        "issuer": {
+          "id": "did:web:x.test",
+          "type": [
+            "Profile"
+          ],
+          "name": "X"
+        },
+        "validFrom": "2026-01-02T03:04:05Z",
+        "credentialSubject": {
+          "id": "urn:uuid:1",
+          "type": [
+            "AchievementSubject"
+          ],
+          "achievement": {
+            "id": "https://x.test/a",
+            "type": [
+              "Achievement"
+            ],
+            "name": "A",
+            "criteria": {
+              "narrative": "n",
+              "achievementType": "Badge"
+            }
+          }
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "an Open Badges credential with its place in a status list",
+      "document": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+        ],
+        "id": "https://certigniter.test/c/CERT-2026-ABCD1234EFGH",
+        "type": [
+          "VerifiableCredential",
+          "OpenBadgeCredential"
+        ],
+        "issuer": {
+          "id": "did:web:certigniter.test:issuers:01JC0000000000000000000000",
+          "type": [
+            "Profile"
+          ],
+          "name": "Acme \"Training\" Ltd"
+        },
+        "validFrom": "2026-01-02T03:04:05Z",
+        "validUntil": "2028-01-02T03:04:05Z",
+        "name": "First Aid",
+        "credentialSubject": {
+          "id": "urn:uuid:5b6f2f0e-1c9a-5c1e-9d8a-0f0e1d2c3b4a",
+          "type": [
+            "AchievementSubject"
+          ],
+          "identifier": [
+            {
+              "type": "IdentityObject",
+              "identityHash": "sha256$abc",
+              "identityType": "emailAddress",
+              "hashed": true,
+              "salt": "0123456789abcdef"
+            }
+          ],
+          "achievement": {
+            "id": "https://certigniter.test/achievements/01JC1000000000000000000000",
+            "type": [
+              "Achievement"
+            ],
+            "name": "First Aid",
+            "description": "Line one\nline two\ttab é ✓",
+            "criteria": {
+              "narrative": "Pass the test."
+            },
+            "image": {
+              "id": "https://certigniter.test/achievements/01JC1000000000000000000000/image",
+              "type": "Image"
+            }
+          }
+        },
+        "credentialStatus": {
+          "id": "https://certigniter.test/issuers/01JC0000000000000000000000/status-lists/0#94567",
+          "type": "BitstringStatusListEntry",
+          "statusPurpose": "revocation",
+          "statusListIndex": "94567",
+          "statusListCredential": "https://certigniter.test/issuers/01JC0000000000000000000000/status-lists/0"
+        }
+      },
+      "nquads": "<did:web:certigniter.test:issuers:01JC0000000000000000000000> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#Profile> .\n<did:web:certigniter.test:issuers:01JC0000000000000000000000> <https://schema.org/name> \"Acme \\\"Training\\\" Ltd\" .\n<https://certigniter.test/achievements/01JC1000000000000000000000/image> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#Image> .\n<https://certigniter.test/achievements/01JC1000000000000000000000> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#Achievement> .\n<https://certigniter.test/achievements/01JC1000000000000000000000> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#Criteria> _:c14n1 .\n<https://certigniter.test/achievements/01JC1000000000000000000000> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#image> <https://certigniter.test/achievements/01JC1000000000000000000000/image> .\n<https://certigniter.test/achievements/01JC1000000000000000000000> <https://schema.org/description> \"Line one\\nline two\\ttab é ✓\" .\n<https://certigniter.test/achievements/01JC1000000000000000000000> <https://schema.org/name> \"First Aid\" .\n<https://certigniter.test/c/CERT-2026-ABCD1234EFGH> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#OpenBadgeCredential> .\n<https://certigniter.test/c/CERT-2026-ABCD1234EFGH> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/2018/credentials#VerifiableCredential> .\n<https://certigniter.test/c/CERT-2026-ABCD1234EFGH> <https://schema.org/name> \"First Aid\" .\n<https://certigniter.test/c/CERT-2026-ABCD1234EFGH> <https://www.w3.org/2018/credentials#credentialStatus> <https://certigniter.test/issuers/01JC0000000000000000000000/status-lists/0#94567> .\n<https://certigniter.test/c/CERT-2026-ABCD1234EFGH> <https://www.w3.org/2018/credentials#credentialSubject> <urn:uuid:5b6f2f0e-1c9a-5c1e-9d8a-0f0e1d2c3b4a> .\n<https://certigniter.test/c/CERT-2026-ABCD1234EFGH> <https://www.w3.org/2018/credentials#issuer> <did:web:certigniter.test:issuers:01JC0000000000000000000000> .\n<https://certigniter.test/c/CERT-2026-ABCD1234EFGH> <https://www.w3.org/2018/credentials#validFrom> \"2026-01-02T03:04:05Z\"^^<http://www.w3.org/2001/XMLSchema#dateTime> .\n<https://certigniter.test/c/CERT-2026-ABCD1234EFGH> <https://www.w3.org/2018/credentials#validUntil> \"2028-01-02T03:04:05Z\"^^<http://www.w3.org/2001/XMLSchema#dateTime> .\n<https://certigniter.test/issuers/01JC0000000000000000000000/status-lists/0#94567> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/credentials/status#BitstringStatusListEntry> .\n<https://certigniter.test/issuers/01JC0000000000000000000000/status-lists/0#94567> <https://www.w3.org/ns/credentials/status#statusListCredential> <https://certigniter.test/issuers/01JC0000000000000000000000/status-lists/0> .\n<https://certigniter.test/issuers/01JC0000000000000000000000/status-lists/0#94567> <https://www.w3.org/ns/credentials/status#statusListIndex> \"94567\" .\n<https://certigniter.test/issuers/01JC0000000000000000000000/status-lists/0#94567> <https://www.w3.org/ns/credentials/status#statusPurpose> \"revocation\" .\n<urn:uuid:5b6f2f0e-1c9a-5c1e-9d8a-0f0e1d2c3b4a> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#AchievementSubject> .\n<urn:uuid:5b6f2f0e-1c9a-5c1e-9d8a-0f0e1d2c3b4a> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#achievement> <https://certigniter.test/achievements/01JC1000000000000000000000> .\n<urn:uuid:5b6f2f0e-1c9a-5c1e-9d8a-0f0e1d2c3b4a> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#identifier> _:c14n0 .\n_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://purl.imsglobal.org/spec/vc/ob/vocab.html#IdentityObject> .\n_:c14n0 <https://purl.imsglobal.org/spec/vc/ob/vocab.html#hashed> \"true\"^^<https://www.w3.org/2001/XMLSchema#boolean> .\n_:c14n0 <https://purl.imsglobal.org/spec/vc/ob/vocab.html#identityHash> \"sha256$abc\" .\n_:c14n0 <https://purl.imsglobal.org/spec/vc/ob/vocab.html#identityType> \"emailAddress\" .\n_:c14n0 <https://purl.imsglobal.org/spec/vc/ob/vocab.html#salt> \"0123456789abcdef\" .\n_:c14n1 <https://purl.imsglobal.org/spec/vc/ob/vocab.html#narrative> \"Pass the test.\" .\n"
+    },
+    {
+      "name": "a Bitstring Status List credential",
+      "document": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2"
+        ],
+        "id": "https://certigniter.test/issuers/01JC0000000000000000000000/status-lists/0",
+        "type": [
+          "VerifiableCredential",
+          "BitstringStatusListCredential"
+        ],
+        "issuer": "did:web:certigniter.test:issuers:01JC0000000000000000000000",
+        "validFrom": "2026-01-02T03:04:05Z",
+        "credentialSubject": {
+          "id": "https://certigniter.test/issuers/01JC0000000000000000000000/status-lists/0#list",
+          "type": "BitstringStatusList",
+          "statusPurpose": "revocation",
+          "encodedList": "uH4sIAAAAAAAA_-3OMQ0AAAgDsOHfNBp2kZBWQRMAAAAAAAAAAAAAAL6Z6wAAAAAAtQVQdb5gAEAAAA"
+        }
+      },
+      "nquads": "<https://certigniter.test/issuers/01JC0000000000000000000000/status-lists/0#list> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/credentials/status#BitstringStatusList> .\n<https://certigniter.test/issuers/01JC0000000000000000000000/status-lists/0#list> <https://www.w3.org/ns/credentials/status#encodedList> \"uH4sIAAAAAAAA_-3OMQ0AAAgDsOHfNBp2kZBWQRMAAAAAAAAAAAAAAL6Z6wAAAAAAtQVQdb5gAEAAAA\"^^<https://w3id.org/security#multibase> .\n<https://certigniter.test/issuers/01JC0000000000000000000000/status-lists/0#list> <https://www.w3.org/ns/credentials/status#statusPurpose> \"revocation\" .\n<https://certigniter.test/issuers/01JC0000000000000000000000/status-lists/0> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/2018/credentials#VerifiableCredential> .\n<https://certigniter.test/issuers/01JC0000000000000000000000/status-lists/0> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/credentials/status#BitstringStatusListCredential> .\n<https://certigniter.test/issuers/01JC0000000000000000000000/status-lists/0> <https://www.w3.org/2018/credentials#credentialSubject> <https://certigniter.test/issuers/01JC0000000000000000000000/status-lists/0#list> .\n<https://certigniter.test/issuers/01JC0000000000000000000000/status-lists/0> <https://www.w3.org/2018/credentials#issuer> <did:web:certigniter.test:issuers:01JC0000000000000000000000> .\n<https://certigniter.test/issuers/01JC0000000000000000000000/status-lists/0> <https://www.w3.org/2018/credentials#validFrom> \"2026-01-02T03:04:05Z\"^^<http://www.w3.org/2001/XMLSchema#dateTime> .\n"
+    }
+  ]
+}

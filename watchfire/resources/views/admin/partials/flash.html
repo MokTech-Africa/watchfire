@@ -1,0 +1,10 @@
+{#- A message after an action: { tone: success | warning | error, message }. -#}
+{% import "admin.partials.ui" as ui %}
+{% set tone = flash.tone if flash.tone in ["success", "warning", "error"] else "success" %}
+<div role="{{ "alert" if tone == "error" else "status" }}" class="notice notice-{{ tone }} mb-5">
+    {{ ui.icon(tone, "mt-px size-5") }}
+    <p class="min-w-0 flex-1 break-words">{{ flash.message }}</p>
+    <button type="button" data-dismiss class="-m-1 rounded p-1 opacity-70 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-primary" aria-label="Dismiss">
+        {{ ui.icon("x", "size-4") }}
+    </button>
+</div>

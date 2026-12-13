@@ -1,0 +1,138 @@
+{#- The admin panel's frame: the navigation (across the top or down the
+    side, as the settings page says), messages and the confirm dialog every
+    page shares. Edit freely: these templates are read from disk, so a change
+    shows after a restart (at once with APP_DEBUG=true). After adding
+    classes, rebuild public/admin/admin.css (see README.md). -#}
+{% import "admin.partials.ui" as ui %}
+{% set here = section | default("") %}
+{% set waiting = waiting | default(0) %}
+{% set items = [
+    ["overview", "/admin", "Overview", "home"],
+    ["certificates", "/admin/certificates", "Certificates", "certificate"],
+    ["held_removals", "/admin/held-removals", "Held removals", "held"],
+    ["archive", "/admin/archive", "Archive", "archive"],
+    ["syncs", "/admin/syncs", "Sync history", "history"],
+    ["activity", "/admin/activity", "Activity", "activity"],
+    ["admins", "/admin/admins", "Admins", "users"],
+    ["settings", "/admin/settings", "Settings", "settings"],
+] %}
+<!doctype html>
+<html lang="en" data-mode="{{ panel.mode }}" data-tone="{{ panel.tone }}" data-bar="{{ panel.bar }}" data-density="{{ panel.density }}" data-navigation="{{ panel.navigation }}" data-pinned="{{ panel.pinned }}"
+      {%- if panel.accent %} style="--accent: {{ panel.accent }}; --accent-dark: {{ panel.accent_dark }}; --on-accent: {{ panel.on_accent }}; --on-accent-dark: {{ panel.on_accent_dark }}"{% endif %}>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% block title %}Admin{% endblock %} · {{ organization }} backup</title>
+    <link rel="stylesheet" href="/admin/admin.css">
+    <script src="/admin/admin.js" defer></script>
+</head>
+<body class="min-h-dvh">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-canvas focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:shadow-float">Skip to content</a>
+
+    {# The organization's logo beside Certigniter's, whose backup this is;
+       Certigniter's alone until the organization gives its own. #}
+    {% macro brand() %}
+    <a href="/admin" class="flex min-w-0 items-center gap-2.5 rounded-lg text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+        <span class="flex shrink-0 items-center gap-1.5">
+            {% if panel.logo_url %}
+            <img src="{{ panel.logo_url }}" alt="{{ organization }}" class="h-8 w-auto max-w-36 object-contain">
+            <span class="text-muted">{{ ui.icon("plus", "size-3.5") }}<span class="sr-only">with</span></span>
+            {% endif %}
+            {{ ui.certigniter("size-6") }}
+        </span>
+        {# A logo already says whose panel this is. #}
+        <span class="{{ "sr-only" if panel.logo_url else "min-w-0 leading-tight" }}">
+            <span class="block truncate text-sm font-semibold">{{ organization }}</span>
+            <span class="block truncate text-xs text-muted">{{ panel.title }}</span>
+        </span>
+    </a>
+    {% endmacro %}
+
+    {% macro links() %}
+    {% for item in items %}
+    <li>
+        <a href="{{ item[1] }}" class="nav-link" {% if here == item[0] %}aria-current="page"{% endif %}>
+            {{ ui.icon(item[3], "size-4") }}
+            {{ item[2] }}
+            {% if item[0] == "held_removals" and waiting > 0 %}<span class="nav-count">{{ waiting }}<span class="sr-only"> waiting</span></span>{% endif %}
+        </a>
+    </li>
+    {% endfor %}
+    {% endmacro %}
+
+    {% macro sign_out(class="") %}
+    <form method="post" action="/admin/logout" class="{{ class }}">
+        {{ csrf_field() }}
+        <button type="submit" class="nav-link w-full cursor-pointer">{{ ui.icon("sign-out", "size-4") }}Sign out</button>
+    </form>
+    {% endmacro %}
+
+    {% block body %}
+    {% if panel.navigation == "side" %}
+    <div class="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+        {# Beside the page on a wide screen, above it on a narrow one. #}
+        <header class="bar bar-side border-b border-line bg-canvas lg:flex lg:flex-col lg:border-b-0 lg:border-r">
+            <div class="flex h-14 items-center justify-between gap-3 px-4">
+                {{ brand() }}
+                {{ sign_out("lg:hidden") }}
+            </div>
+            <nav aria-label="Admin" class="px-2 pb-2 lg:flex-1 lg:overflow-y-auto lg:pt-2">
+                <ul class="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">{{ links() }}</ul>
+            </nav>
+            <div class="hidden border-t border-line-soft p-2 lg:block">
+                <a href="/verification" class="nav-link" target="_blank" rel="noopener">{{ ui.icon("external", "size-4") }}Public pages<span class="sr-only"> (opens in a new tab)</span></a>
+                {{ sign_out() }}
+            </div>
+        </header>
+        <div class="min-w-0">
+    {% else %}
+    <header class="bar border-b border-line bg-canvas">
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 px-4 sm:px-6 xl:flex-nowrap">
+            <div class="flex h-14 items-center">{{ brand() }}</div>
+            {# Below the name on a narrow screen, beside it on a wide one. #}
+            <nav aria-label="Admin" class="order-last w-full min-w-0 xl:order-none xl:w-auto xl:flex-1">
+                <ul class="flex gap-1 overflow-x-auto pb-2 xl:pb-0">{{ links() }}</ul>
+            </nav>
+            <div class="ml-auto flex items-center gap-1">
+                <a href="/verification" class="nav-link hidden sm:flex" target="_blank" rel="noopener">Public pages{{ ui.icon("external", "size-4") }}<span class="sr-only"> (opens in a new tab)</span></a>
+                {{ sign_out() }}
+            </div>
+        </div>
+    </header>
+    <div>
+    {% endif %}
+        <main id="main" class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
+            {% set flash = session("flash") %}
+            {% if flash %}
+            {% include "admin.partials.flash" %}
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% if panel.navigation == "side" %}</div>{% endif %}
+    {% endblock %}
+
+    {#- One dialog for every form or button marked data-confirm; admin.js
+        fills it in. Without JavaScript those forms submit at once. -#}
+    <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body"
+            class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-canvas p-0 text-ink shadow-float backdrop:bg-scrim">
+        <form method="dialog">
+            <div class="flex items-start gap-3.5 px-6 pt-5 pb-5">
+                <span id="confirm-icon" class="mt-0.5 text-muted">
+                    <span data-confirm-icon="plain">{{ ui.icon("info", "size-6") }}</span>
+                    <span data-confirm-icon="danger" class="text-danger" hidden>{{ ui.icon("warning", "size-6") }}</span>
+                </span>
+                <div class="min-w-0">
+                    <h2 id="confirm-title" class="text-base font-semibold"></h2>
+                    <p id="confirm-body" class="mt-1.5 text-sm text-ink-2"></p>
+                </div>
+            </div>
+            <div class="flex flex-col-reverse gap-2 border-t border-line-soft bg-panel px-6 py-3.5 sm:flex-row sm:justify-end sm:gap-2.5">
+                <button value="cancel" class="btn">Cancel</button>
+                <button value="confirm" id="confirm-button" class="btn btn-primary"></button>
+            </div>
+        </form>
+    </dialog>
+</body>
+</html>

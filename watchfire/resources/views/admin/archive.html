@@ -1,0 +1,112 @@
+{% extends "admin.layout" %}
+{% import "admin.partials.ui" as ui %}
+{% block title %}Archive{% endblock %}
+{% block content %}
+<div class="max-w-3xl">
+    <h1 class="text-xl font-semibold tracking-tight">Archive</h1>
+    <p class="mt-1 text-sm text-muted">Certificates erased or deleted at Certigniter, and versions a correction replaced, kept as they arrived and still signed. Never served. Restoring asks Certigniter for one back; emptying deletes for good, with a code emailed to the archive's owners.</p>
+</div>
+
+{% if pending %}
+{# A code was emailed: ask for it. #}
+<section aria-labelledby="code-heading" class="card mt-5 flex flex-wrap items-start gap-3.5 border-primary px-4.5 py-4 ring-1 ring-primary">
+    <span class="mt-0.5 text-primary">{{ ui.icon("mail", "size-6") }}</span>
+    <div class="min-w-0 flex-1 basis-72">
+        <h2 id="code-heading" class="text-base font-semibold">Enter the code to empty {{ "the " ~ pending.count ~ " chosen record" ~ ("s" if pending.count != 1) if pending.count else "the whole archive" }}</h2>
+        <p class="mt-1 text-sm text-ink-2">It was emailed to the archive's owners. It works once, for ten minutes. What it deletes can't be brought back.</p>
+        <form method="post" action="/admin/archive/emptyings" class="mt-4 flex flex-wrap items-start gap-2.5" novalidate>
+            {{ csrf_field() }}
+            <div>
+                <label for="code" class="sr-only">Code</label>
+                <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" required placeholder="6 digits" autofocus
+                       {% if error("code") %}aria-invalid="true" aria-describedby="code-error"{% endif %}
+                       class="input w-36 font-mono tracking-widest">
+                {% if error("code") %}<p id="code-error" class="mt-1.5 flex items-start gap-1.5 text-[0.8125rem] text-danger">{{ ui.icon("error", "mt-px size-4") }}{{ error("code") }}</p>{% endif %}
+            </div>
+            <button type="submit" class="btn btn-stop" data-busy-label="Deleting…">{{ ui.icon("trash", "size-4") }}Delete for good</button>
+            <button type="submit" form="forget-code" class="btn btn-ghost">Cancel</button>
+        </form>
+        <form id="forget-code" method="post" action="/admin/archive/codes">
+            {{ csrf_field() }}
+            <input type="hidden" name="_method" value="DELETE">
+        </form>
+    </div>
+</section>
+{% endif %}
+
+<div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+    {{ ui.tabs(tabs, "Filter by why it was archived") }}
+    <form method="get" action="/admin/archive" role="search" class="flex flex-wrap items-center gap-2">
+        {% if cause %}<input type="hidden" name="cause" value="{{ cause }}">{% endif %}
+        {{ ui.search(q, "Certificate ID", "Find a certificate by its ID") }}
+        <button type="submit" class="btn btn-sm">Search</button>
+        {% if q %}<a href="{{ clear }}" class="btn btn-ghost btn-sm">Clear</a>{% endif %}
+    </form>
+</div>
+
+<section aria-labelledby="records" class="card mt-4 overflow-hidden" data-selection data-selection-noun="record">
+    <h2 id="records" class="sr-only">Archived records</h2>
+    {% if records %}
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft px-4.5 py-2.5">
+        <p class="text-sm text-ink-2" aria-live="polite"><span data-selection-count>Tick records to empty them</span></p>
+        <div class="flex flex-wrap items-center gap-2">
+            {% if owners %}
+            <form id="empty-chosen" method="post" action="/admin/archive/codes" data-confirm="Email a code to empty {chosen}?" data-confirm-body="The archive's owners get a six-digit code. Nothing is deleted until someone types it here." data-confirm-action="Email the code">
+                {{ csrf_field() }}
+                <button type="submit" class="btn btn-sm" data-selection-needed data-busy-label="Sending…">{{ ui.icon("trash", "size-4") }}Empty chosen…</button>
+            </form>
+            <form method="post" action="/admin/archive/codes" data-confirm="Email a code to empty the whole archive?" data-confirm-body="Every archived record, {{ all }} in all, is deleted for good once someone types the code sent to the archive's owners." data-confirm-action="Email the code" data-confirm-tone="danger">
+                {{ csrf_field() }}
+                <button type="submit" class="btn btn-sm btn-danger" data-busy-label="Sending…">Empty all…</button>
+            </form>
+            {% else %}
+            <p class="text-sm text-ink-2">Set <code>WATCHFIRE_ARCHIVE_OWNERS</code> to empty the archive.</p>
+            {% endif %}
+        </div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="tbl">
+            <caption class="sr-only">Archived records, newest first</caption>
+            <thead>
+                <tr>
+                    <th scope="col" class="w-10">{% if owners %}<input type="checkbox" class="checkbox" data-select-all aria-label="Choose every record on this page">{% endif %}</th>
+                    <th scope="col">Certificate</th>
+                    <th scope="col">Why</th>
+                    <th scope="col">By</th>
+                    <th scope="col">Archived</th>
+                    <th scope="col"><span class="sr-only">Restore</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{% if owners %}<input type="checkbox" class="checkbox" form="empty-chosen" name="subjects[]" value="{{ record.subject }}" data-select-item aria-label="Choose {{ record.subject }}">{% endif %}</td>
+                    <td>
+                        <p class="font-medium text-ink">{{ record.name | default(record.subject, true) }}</p>
+                        <p class="mt-0.5 text-xs text-muted"><span class="font-mono">{{ record.subject }}</span> · version {{ record.version }}{% if record.program %} · {{ record.program }}{% endif %}</p>
+                    </td>
+                    <td>{{ ui.cause(record.cause, record.cause_label) }}</td>
+                    <td class="text-ink-2">{{ record.actor | default("—", true) | capitalize }}</td>
+                    <td class="whitespace-nowrap text-ink-2">{{ ui.when(record.archived_at) }}</td>
+                    <td class="text-right">
+                        {% if record.cause != "corrected" %}
+                        <form method="post" action="/admin/archive/restorations" data-confirm="Ask Certigniter to restore {{ record.subject }}?" data-confirm-body="An Owner confirms it at Certigniter. Then the next sync serves it here again, under the same ID and serial." data-confirm-action="Ask for it back">
+                            {{ csrf_field() }}
+                            <input type="hidden" name="subject" value="{{ record.subject }}">
+                            <button type="submit" class="btn btn-sm" data-busy-label="Asking…">{{ ui.icon("restore", "size-4") }}Restore</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {{ ui.pager(paging) }}
+    {% elif q or cause %}
+    {{ ui.empty("search", "Nothing matches", "No archived record fits that search. Try another ID or filter.") }}
+    {% else %}
+    {{ ui.empty("archive", "The archive is empty", "Certificates land here when they are erased or deleted at Certigniter, or replaced by a correction.") }}
+    {% endif %}
+</section>
+{% endblock %}

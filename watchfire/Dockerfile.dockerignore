@@ -1,0 +1,12 @@
+# Only what Watchfire is built from: never Certigniter's own code.
+*
+!Cargo.lock
+!crates/ledger
+!crates/trust
+!crates/verification-export
+!watchfire
+watchfire/.env*
+!watchfire/.env.example
+watchfire/database/*.sqlite*
+watchfire/storage
+**/target

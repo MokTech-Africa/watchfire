@@ -1,0 +1,51 @@
+{#- The public pages' frame: whose backup this is, the page, and how fresh
+    the copy is. They share the admin panel's stylesheet and wear the look
+    its settings give (colours, light or dark, the uploaded logo). Edit
+    freely: a change shows after a restart. After adding classes, rebuild
+    public/admin/admin.css (see README.md). -#}
+{% import "admin.partials.ui" as ui %}
+<!doctype html>
+<html lang="en" data-mode="{{ panel.mode }}" data-tone="{{ panel.tone }}"
+      {%- if panel.accent %} style="--accent: {{ panel.accent }}; --accent-dark: {{ panel.accent_dark }}; --on-accent: {{ panel.on_accent }}; --on-accent-dark: {{ panel.on_accent_dark }}"{% endif %}>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>{% block title %}Verification{% endblock %} · {{ organization }}</title>
+    <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body class="min-h-dvh">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-canvas focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:shadow-float">Skip to content</a>
+    <div class="mx-auto flex min-h-dvh {% block width %}max-w-2xl{% endblock %} flex-col px-4 sm:px-6">
+        <header class="flex items-center justify-between gap-4 py-3 sm:py-5">
+            {# The organization's logo beside Certigniter's, whose backup this
+               is; Certigniter's with the organization's name until it has
+               a logo (uploaded in the panel's settings, or sent by
+               Certigniter). #}
+            <a href="/verification" class="flex min-w-0 items-center gap-2.5 rounded-lg text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+                {% if logo %}
+                <img src="{{ logo.src }}" alt="{{ organization }}" {% if logo.width and logo.height %}width="{{ logo.width }}" height="{{ logo.height }}"{% endif %} class="h-9 w-auto max-w-40 object-contain sm:h-10 sm:max-w-48">
+                <span class="text-muted">{{ ui.icon("plus", "size-3.5") }}<span class="sr-only">with</span></span>
+                {{ ui.certigniter("size-7") }}
+                {% else %}
+                {{ ui.certigniter("size-7") }}
+                <span class="truncate text-base font-semibold">{{ organization }}</span>
+                {% endif %}
+            </a>
+            <span class="chip chip-info">{{ ui.icon("shield", "") }}<span class="max-sm:sr-only">Certificate </span><span class="sm:lowercase">Verification</span></span>
+        </header>
+
+        {# The page sits in the middle of a tall window, so a short page
+           never leaves a gap above its footer or needs scrolling. #}
+        <main id="main" class="flex flex-1 flex-col justify-center py-2 sm:py-4">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="flex flex-wrap items-center justify-between gap-x-8 gap-y-1 border-t border-line py-3 text-xs text-muted sm:py-4">
+            <p>Served from {{ organization }}’s backup. Last updated {% if updated %}<time datetime="{{ updated.iso }}">{{ updated.text }}</time>{% else %}never{% endif %}. Revocations made since then are not shown.</p>
+            <p class="whitespace-nowrap">Verification by <span class="font-semibold text-ink-2">Certigniter</span></p>
+        </footer>
+    </div>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

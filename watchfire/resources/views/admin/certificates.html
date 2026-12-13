@@ -1,0 +1,67 @@
+{% extends "admin.layout" %}
+{% import "admin.partials.ui" as ui %}
+{% block title %}Certificates{% endblock %}
+{% block content %}
+<div class="max-w-3xl">
+    <h1 class="text-xl font-semibold tracking-tight">Certificates</h1>
+    <p class="mt-1 text-sm text-muted">What this server serves, as Certigniter last sent it. Nothing is changed here: certificates are issued, corrected and revoked at Certigniter, and the next sync brings the change.</p>
+</div>
+
+<div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+    {{ ui.tabs(tabs, "Filter by status") }}
+    <form method="get" action="/admin/certificates" role="search" class="flex flex-wrap items-center gap-2">
+        {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+        {{ ui.search(q, "ID, serial or name", "Find a certificate by ID, serial or name") }}
+        <button type="submit" class="btn btn-sm">Search</button>
+        {% if q %}<a href="{{ clear }}" class="btn btn-ghost btn-sm">Clear</a>{% endif %}
+    </form>
+</div>
+
+<section aria-labelledby="served" class="card mt-4 overflow-hidden">
+    <h2 id="served" class="sr-only">Certificates served</h2>
+    {% if certificates %}
+    <div class="overflow-x-auto">
+        <table class="tbl">
+            <caption class="sr-only">Certificates served, newest first</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Recipient</th>
+                    <th scope="col">Program</th>
+                    <th scope="col">Serial</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Issued</th>
+                    <th scope="col"><span class="sr-only">Public page</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for certificate in certificates %}
+                <tr>
+                    <td>
+                        <p class="font-medium text-ink">{{ certificate.name | default("—", true) }}</p>
+                        <p class="mt-0.5 font-mono text-xs text-muted">{{ certificate.subject }}</p>
+                    </td>
+                    <td class="text-ink-2">{{ certificate.program | default("—", true) }}</td>
+                    <td class="whitespace-nowrap font-mono text-xs text-ink-2">{{ certificate.serial | default("—", true) }}</td>
+                    <td>
+                        <div class="flex flex-wrap gap-1.5">
+                            {{ ui.standing(certificate.standing) }}
+                            {% if certificate.held %}<a href="/admin/held-removals?q={{ certificate.subject | urlencode }}" class="chip chip-warn hover:border-control-hover">{{ ui.icon("held", "") }}Removal held</a>{% endif %}
+                        </div>
+                    </td>
+                    <td class="whitespace-nowrap text-ink-2">{% if certificate.issued_at %}<time datetime="{{ certificate.issued_at.iso }}" title="{{ certificate.issued_at.text }}">{{ certificate.issued_at.text[:10] }}</time>{% else %}—{% endif %}</td>
+                    <td class="text-right">
+                        <a href="/verified-certificates/{{ certificate.subject | urlencode }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">View page{{ ui.icon("external", "size-4") }}<span class="sr-only"> of {{ certificate.subject }} (opens in a new tab)</span></a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {{ ui.pager(paging) }}
+    {% elif q or status %}
+    {{ ui.empty("search", "Nothing matches", "No certificate fits that search. Try another ID, serial or name, or clear the filter.") }}
+    {% else %}
+    {{ ui.empty("certificate", "No certificates yet", "This server serves certificates once its first sync has taken a copy from Certigniter.") }}
+    {% endif %}
+</section>
+{% endblock %}

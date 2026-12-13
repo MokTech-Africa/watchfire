@@ -1,0 +1,164 @@
+name: Watchfire release
+
+# Pushing a tag such as watchfire-v0.2.0 builds Watchfire, the verification
+# backup server, for Linux (x64 and arm64) and as a Docker image, and publishes them
+# signed:
+#
+# - each archive with a Sigstore bundle (cosign, keyless: the signature
+#   names this workflow and this repository, so nobody else can make one),
+#   and SHA256SUMS over them all;
+# - the image at ghcr.io, signed the same way, with a build provenance
+#   attestation.
+#
+# Check an archive with:
+#   cosign verify-blob --bundle certigniter-watchfire-linux-x64.tar.gz.sigstore.json \
+#     --certificate-identity-regexp '^https://github.com/MokTech-Africa/.+/watchfire-release.yml@' \
+#     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+#     certigniter-watchfire-linux-x64.tar.gz
+#
+# The tag's version must match watchfire/Cargo.toml's. Only Watchfire
+# and the crates it shares are built (watchfire/release/
+# workspace.toml), so this needs no access to igniter-pdf.
+
+on:
+    push:
+        tags: ['watchfire-v*']
+
+permissions:
+    contents: read
+
+concurrency:
+    group: watchfire-release
+    cancel-in-progress: false
+
+jobs:
+    binaries:
+        name: Build (linux-${{ matrix.arch }})
+        strategy:
+            fail-fast: true
+            matrix:
+                include:
+                    # The oldest supported Ubuntu, so the binary runs on older glibc too.
+                    - arch: x64
+                      runner: ubuntu-22.04
+                    - arch: arm64
+                      runner: ubuntu-22.04-arm
+        runs-on: ${{ matrix.runner }}
+        permissions:
+            contents: read
+            id-token: write
+        env:
+            CARGO_TERM_COLOR: always
+            CARGO_INCREMENTAL: 0
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Check the tag matches the version
+              run: |
+                  version="${GITHUB_REF_NAME#watchfire-v}"
+                  grep -q "^version = \"$version\"$" watchfire/Cargo.toml \
+                      || { echo "watchfire/Cargo.toml is not at $version"; exit 1; }
+
+            - uses: dtolnay/rust-toolchain@stable
+
+            - name: Build
+              run: |
+                  cp watchfire/release/workspace.toml Cargo.toml
+                  cargo build --release -p certigniter-watchfire
+
+            - name: Package
+              run: |
+                  name="certigniter-watchfire-linux-${{ matrix.arch }}"
+                  mkdir -p "dist/$name"
+                  cp target/release/certigniter-watchfire "dist/$name/"
+                  cp -R watchfire/public watchfire/resources "dist/$name/"
+                  cp watchfire/.env.example watchfire/README.md watchfire/SECURITY.md \
+                      watchfire/LICENSE-MIT watchfire/LICENSE-APACHE "dist/$name/"
+                  tar -C dist -czf "$name.tar.gz" "$name"
+
+            - uses: sigstore/cosign-installer@v4
+
+            - name: Sign
+              run: |
+                  cosign sign-blob --yes \
+                      --bundle "certigniter-watchfire-linux-${{ matrix.arch }}.tar.gz.sigstore.json" \
+                      "certigniter-watchfire-linux-${{ matrix.arch }}.tar.gz"
+
+            - uses: actions/upload-artifact@v5
+              with:
+                  name: linux-${{ matrix.arch }}
+                  path: certigniter-watchfire-linux-${{ matrix.arch }}.tar.gz*
+
+    image:
+        name: Docker image
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            packages: write
+            id-token: write
+            attestations: write
+        outputs:
+            digest: ${{ steps.push.outputs.digest }}
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: docker/setup-qemu-action@v3
+            - uses: docker/setup-buildx-action@v3
+
+            - uses: docker/login-action@v3
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Tags
+              id: tags
+              run: |
+                  image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/certigniter-watchfire"
+                  echo "image=$image" >> "$GITHUB_OUTPUT"
+                  echo "tags=$image:${GITHUB_REF_NAME#watchfire-v},$image:latest" >> "$GITHUB_OUTPUT"
+
+            - uses: docker/build-push-action@v6
+              id: push
+              with:
+                  context: .
+                  file: watchfire/Dockerfile
+                  platforms: linux/amd64,linux/arm64
+                  push: true
+                  tags: ${{ steps.tags.outputs.tags }}
+
+            - uses: sigstore/cosign-installer@v4
+
+            - name: Sign the image
+              run: cosign sign --yes "${{ steps.tags.outputs.image }}@${{ steps.push.outputs.digest }}"
+
+            - uses: actions/attest-build-provenance@v3
+              with:
+                  subject-name: ${{ steps.tags.outputs.image }}
+                  subject-digest: ${{ steps.push.outputs.digest }}
+                  push-to-registry: true
+
+    release:
+        name: Publish
+        needs: [binaries, image]
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/download-artifact@v5
+              with:
+                  path: dist
+                  merge-multiple: true
+
+            - name: Checksums
+              working-directory: dist
+              run: sha256sum certigniter-watchfire-* > SHA256SUMS
+
+            - name: Release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  gh release create "$GITHUB_REF_NAME" dist/* \
+                      --repo "$GITHUB_REPOSITORY" \
+                      --title "Watchfire ${GITHUB_REF_NAME#watchfire-v}" \
+                      --notes "Image: ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/certigniter-watchfire@${{ needs.image.outputs.digest }}"
